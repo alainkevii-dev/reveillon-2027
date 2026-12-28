@@ -335,7 +335,6 @@
     const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 du 1er jan 2027 à Dubaï (UTC+4)
 
     let previewMode = false;
-    let previewStartMs = 0;
     let isMidnightActive = false;
 
     function createPlaylist(videos, crossfadeSec) {
@@ -453,8 +452,7 @@
 
       let effectiveDubai = nowDubai;
       if (previewMode) {
-        const elapsedSec = (nowUtcMs - previewStartMs) / 1000;
-        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, elapsedSec < 12 ? 5 : 15, 0));
+        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, 5, 0));
       }
 
       const year = effectiveDubai.getUTCFullYear();
@@ -502,7 +500,6 @@
 
     document.getElementById("btn-preview").addEventListener("click", (e) => {
       previewMode = !previewMode;
-      previewStartMs = Date.now();
       e.currentTarget.classList.toggle("active", previewMode);
       updateState();
     });
