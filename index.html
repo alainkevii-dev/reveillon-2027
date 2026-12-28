@@ -131,6 +131,7 @@
       color: var(--text-main);
       text-transform: uppercase;
       text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+      min-height: 1.2em;
     }
 
     .year-display {
@@ -479,6 +480,7 @@
     const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
     const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 du 1er jan 2027 à Dubaï (UTC+4)
 
+    const MIDNIGHT_TITLE_TEXT = "BONNE ANNÉE";
     const WISH_FR_TEXT = "« Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »";
     const WISH_MG_TEXT = "« Arabaina tratry ny taona vaovao 2027 isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh! »";
 
@@ -593,54 +595,60 @@
     function setWishesInstant() {
       typingToken += 1;
       const wishesBox = document.getElementById("wishes-box");
+      const teaserEl = document.getElementById("teaser-title");
       const frEl = document.getElementById("wish-fr");
       const mgEl = document.getElementById("wish-mg");
       showWishesBox(wishesBox);
+      teaserEl.classList.remove("typing-cursor");
       frEl.classList.remove("typing-cursor");
       mgEl.classList.remove("typing-cursor");
       frEl.textContent = WISH_FR_TEXT;
       mgEl.textContent = WISH_MG_TEXT;
     }
 
-    function startWishesTypewriter() {
-      typingToken += 1;
-      const token = typingToken;
-      const frEl = document.getElementById("wish-fr");
-      const mgEl = document.getElementById("wish-mg");
-
-      frEl.textContent = "";
-      mgEl.textContent = "";
-      mgEl.classList.remove("typing-cursor");
-      frEl.classList.add("typing-cursor");
-
+    function typeString(el, text, token, onDone, charDelay = 55, spaceDelay = 30) {
+      el.textContent = "";
+      el.classList.add("typing-cursor");
       let i = 0;
-      const typeFr = () => {
+
+      const step = () => {
         if (token !== typingToken) return;
-        if (i < WISH_FR_TEXT.length) {
-          frEl.textContent += WISH_FR_TEXT[i];
+        if (i < text.length) {
+          const ch = text[i];
+          el.textContent += ch;
           i += 1;
-          const delay = WISH_FR_TEXT[i - 1] === " " ? 18 : 30;
-          setTimeout(typeFr, delay);
+          setTimeout(step, ch === " " ? spaceDelay : charDelay);
         } else {
-          frEl.classList.remove("typing-cursor");
-          mgEl.classList.add("typing-cursor");
-          let j = 0;
-          const typeMg = () => {
-            if (token !== typingToken) return;
-            if (j < WISH_MG_TEXT.length) {
-              mgEl.textContent += WISH_MG_TEXT[j];
-              j += 1;
-              const delay = WISH_MG_TEXT[j - 1] === " " ? 18 : 30;
-              setTimeout(typeMg, delay);
-            } else {
-              mgEl.classList.remove("typing-cursor");
-            }
-          };
-          setTimeout(typeMg, 220);
+          el.classList.remove("typing-cursor");
+          onDone?.();
         }
       };
 
-      typeFr();
+      step();
+    }
+
+    function startMidnightTypewriter() {
+      typingToken += 1;
+      const token = typingToken;
+      const teaserEl = document.getElementById("teaser-title");
+      const frEl = document.getElementById("wish-fr");
+      const mgEl = document.getElementById("wish-mg");
+
+      teaserEl.textContent = "";
+      frEl.textContent = "";
+      mgEl.textContent = "";
+      frEl.classList.remove("typing-cursor");
+      mgEl.classList.remove("typing-cursor");
+
+      typeString(teaserEl, MIDNIGHT_TITLE_TEXT, token, () => {
+        setTimeout(() => {
+          typeString(frEl, WISH_FR_TEXT, token, () => {
+            setTimeout(() => {
+              typeString(mgEl, WISH_MG_TEXT, token, null, 55, 30);
+            }, 340);
+          }, 55, 30);
+        }, 420);
+      }, 75, 45);
     }
 
     function triggerFinalBeat(sec) {
@@ -683,7 +691,6 @@
       resetFinalCountdown(finalBox);
       contentEl.classList.remove("state-welcome");
       contentEl.classList.add("state-midnight");
-      teaserEl.textContent = "BONNE ANNÉE";
       yearEl.textContent = "2027";
       yearEl.style.display = "block";
       countdownBox.style.display = "none";
@@ -694,7 +701,7 @@
         wishesAnimatedForMidnight = true;
         clearTimeout(wishesStartTimeout);
         wishesStartTimeout = setTimeout(() => {
-          startWishesTypewriter();
+          startMidnightTypewriter();
         }, 320);
       }
     }
@@ -735,6 +742,7 @@
 
         if (simSec > 0) {
           contentEl.classList.remove("state-midnight", "state-welcome");
+          teaserEl.classList.remove("typing-cursor");
           syncVideos(false);
           teaserEl.textContent = "EN ROUTE VERS";
           yearEl.textContent = "2027";
@@ -784,6 +792,7 @@
         syncVideos(false);
       } else {
         wishesAnimatedForMidnight = false;
+        teaserEl.classList.remove("typing-cursor");
         teaserEl.textContent = "EN ROUTE VERS";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
