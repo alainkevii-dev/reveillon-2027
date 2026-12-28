@@ -1,573 +1,509 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compte à Rebours 2027 — Dubaï</title>
-    <!-- Chargement de Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Polices Google Fonts : Cinzel (Titres, 2027 & vœux) + Plus Jakarta Sans (chiffres tabular-nums) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compte à Rebours 2027 — Dubaï &amp; Madagascar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070a12;
+      --gold: #e5c37b;
+      --gold-soft: rgba(229, 195, 123, 0.35);
+      --text-main: #f6f4ef;
+      --text-muted: rgba(246, 244, 239, 0.78);
+    }
 
-    <style>
-        /* Configuration globale plein écran 16:9 optimisée TV */
-        * {
-            box-sizing: border-box;
-            user-select: none;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #05080f;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            color: #f8fafc;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    }
 
-        .font-display {
-            font-family: 'Cinzel', serif;
-        }
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #11182b 0%, var(--bg-deep) 78%);
+    }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-            font-feature-settings: "tnum" 1;
-        }
+    /* Zones vidéo diagonales élargies (~80% de visibilité combinée autour du centre) */
+    .zone-dubai,
+    .zone-madagascar {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
 
-        /* Canevas central sombre et atmosphérique */
-        .central-canvas {
-            background:
-                radial-gradient(ellipse at 50% 50%, rgba(212, 162, 76, 0.12) 0%, rgba(15, 24, 46, 0.55) 45%, #070a12 85%),
-                #070a12;
-        }
+    .zone-dubai {
+      clip-path: polygon(0 0, 74% 0, 26% 100%, 0 100%);
+      background: linear-gradient(135deg, rgba(229, 195, 123, 0.14), rgba(7, 10, 18, 0.85));
+    }
 
-        /* Coins vidéo en diagonale */
-        .corner-wedge {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            pointer-events: none;
-        }
+    .zone-madagascar {
+      clip-path: polygon(74% 0, 100% 0, 100% 100%, 26% 100%);
+      background: linear-gradient(315deg, rgba(120, 168, 140, 0.14), rgba(7, 10, 18, 0.85));
+    }
 
-        .wedge-dubai {
-            clip-path: polygon(0 0, 42% 0, 0 65%);
-            background:
-                radial-gradient(circle at 12% 18%, rgba(212, 162, 76, 0.35) 0%, rgba(16, 26, 48, 0.65) 50%, #070a12 90%),
-                #070a12;
-        }
+    .zone-dubai video,
+    .zone-madagascar video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.72;
+      transition: opacity 1.6s ease;
+    }
 
-        .wedge-madagascar {
-            clip-path: polygon(100% 35%, 100% 100%, 58% 100%);
-            background:
-                radial-gradient(circle at 88% 82%, rgba(214, 108, 48, 0.38) 0%, rgba(64, 28, 48, 0.55) 50%, #070a12 90%),
-                #070a12;
-        }
+    .zone-madagascar video {
+      opacity: 0;
+    }
 
-        .corner-wedge video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            filter: brightness(0.9) contrast(1.05);
-        }
+    .zone-madagascar video.is-active {
+      opacity: 0.72;
+    }
 
-        /* Transition fluide de 2 secondes pour les 3 vidéos de Madagascar */
-        .mada-video {
-            opacity: 0;
-            transition: opacity 2s ease-in-out;
-        }
+    /* Séparateur diagonal discret */
+    .diagonal-line {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        var(--gold-soft) 50%,
+        transparent calc(50% + 1px)
+      );
+      opacity: 0.45;
+    }
 
-        .mada-video.active {
-            opacity: 1;
-        }
+    /* Voile central léger pour garder la lisibilité sans étouffer les vidéos */
+    .voile-central {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(7, 10, 18, 0.56) 0%,
+        rgba(7, 10, 18, 0.24) 62%,
+        rgba(7, 10, 18, 0.08) 100%
+      );
+    }
 
-        /* Lignes diagonales dorées subtiles pour fondre les vidéos dans le fond sombre */
-        .diagonal-border {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
+    #fireworks-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: none;
+      z-index: 2;
+    }
 
-        /* Voile sombre semi-transparent sur les vidéos */
-        .video-overlay {
-            background: rgba(5, 8, 15, 0.42);
-            pointer-events: none;
-        }
+    .content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      gap: 1.15rem;
+    }
 
-        /* Effet doré raffiné pour les titres de gala */
-        .gold-gradient {
-            background: linear-gradient(135deg, #fff6d9 0%, #f0c975 42%, #c9973e 78%, #faebbf 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 6px 28px rgba(240, 201, 117, 0.28));
-        }
+    .location {
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.28em;
+      font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+      color: var(--gold);
+      text-transform: uppercase;
+    }
 
-        /* Carte centrale épurée façon verre fumé */
-        .gala-panel {
-            background: rgba(6, 10, 20, 0.42);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(240, 201, 117, 0.22);
-            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        }
+    .teaser {
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.22em;
+      font-size: clamp(1.1rem, 2.3vw, 2rem);
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
 
-        /* Séparateurs subtils entre les unités de temps */
-        .unit-box {
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
+    .year-display {
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      font-size: clamp(3rem, 7.5vw, 6.5rem);
+      line-height: 1;
+      color: var(--gold);
+      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.65);
+    }
 
-        /* Apparition élégante des vœux de minuit */
-        @keyframes fadeUpSlow {
-            0% { opacity: 0; transform: translateY(22px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
+    .countdown-box {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(84px, 1fr));
+      gap: clamp(0.6rem, 1.6vw, 1.4rem);
+      width: min(860px, 94vw);
+      padding: clamp(1rem, 2.2vw, 1.8rem);
+      border-radius: 20px;
+      background: rgba(7, 10, 18, 0.56);
+      border: 1px solid var(--gold-soft);
+      backdrop-filter: blur(8px);
+    }
 
-        .celebration-enter {
-            animation: fadeUpSlow 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
+    .unit-value {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 5.2vw, 4.4rem);
+      line-height: 1.05;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
 
-        /* Contrôles TV discrets (faible opacité jusqu'au survol) */
-        .tv-controls {
-            opacity: 0.22;
-            transition: opacity 0.35s ease;
-        }
-        .tv-controls:hover {
-            opacity: 1;
-        }
-    </style>
+    .unit-label {
+      margin-top: 0.35rem;
+      font-size: clamp(0.72rem, 1.1vw, 0.95rem);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .wishes-box {
+      display: none;
+      width: min(920px, 94vw);
+      padding: clamp(1.2rem, 2.6vw, 2.2rem);
+      border-radius: 22px;
+      background: rgba(7, 10, 18, 0.66);
+      border: 1px solid var(--gold-soft);
+      backdrop-filter: blur(10px);
+    }
+
+    .wish-fr,
+    .wish-mg {
+      font-family: "Cinzel", serif;
+      font-size: clamp(1.05rem, 2vw, 1.65rem);
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .wish-mg {
+      margin-top: 1rem;
+      color: var(--gold);
+    }
+
+    .clock-box {
+      margin-top: 0.25rem;
+      font-size: clamp(0.9rem, 1.5vw, 1.25rem);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-date {
+      font-size: clamp(0.8rem, 1.2vw, 1rem);
+      color: var(--gold);
+      margin-top: 0.15rem;
+    }
+
+    /* Contrôles discret en bas à droite, masqués en plein écran ou via la touche H */
+    .controls-bar {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      transition: opacity 0.35s ease;
+    }
+
+    .controls-bar button {
+      background: rgba(7, 10, 18, 0.72);
+      color: var(--text-main);
+      border: 1px solid var(--gold-soft);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .controls-bar button.active {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    :fullscreen .controls-bar,
+    :-webkit-full-screen .controls-bar,
+    body.hide-controls .controls-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
 </head>
-<body class="relative w-screen h-screen overflow-hidden flex items-center justify-center bg-[#070a12]">
-
-    <!-- ==================== ARRIÈRE-PLAN VIDÉO EN COINS DIAGONAUX ==================== -->
-    <div id="background-wrapper" class="fixed inset-0 z-0 overflow-hidden central-canvas">
-        <!-- Coin supérieur gauche : Dubaï (dubai.mp4) -->
-        <div id="wedge-dubai" class="corner-wedge wedge-dubai">
-            <video id="video-dubai" src="dubai.MP4" autoplay muted loop playsinline preload="auto"></video>
-        </div>
-
-        <!-- Coin inférieur droit : Madagascar (madagascar1.mov, madagascar2.mov, madagascar3.mov) -->
-        <div id="wedge-madagascar" class="corner-wedge wedge-madagascar">
-            <video id="video-mada-1" class="mada-video active" src="madagascar1.mov" muted playsinline preload="auto"></video>
-            <video id="video-mada-2" class="mada-video" src="madagascar2.mov" muted playsinline preload="auto"></video>
-            <video id="video-mada-3" class="mada-video" src="madagascar3.mov" muted playsinline preload="auto"></video>
-        </div>
-
-        <!-- Voile sombre semi-transparent pour un rendu cinématique équilibré -->
-        <div class="video-overlay absolute inset-0"></div>
-
-        <!-- Lignes diagonales dorées subtiles le long des découpes -->
-        <svg class="diagonal-border" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="42" y1="0" x2="0" y2="65" stroke="rgba(240, 201, 117, 0.35)" stroke-width="0.25" />
-            <line x1="100" y1="35" x2="58" y2="100" stroke="rgba(240, 201, 117, 0.35)" stroke-width="0.25" />
-        </svg>
+<body>
+  <main class="stage">
+    <div class="zone-dubai">
+      <video id="video-dubai" src="dubai.MP4" autoplay muted loop playsinline></video>
     </div>
 
-    <!-- ==================== CANVAS FEUX D'ARTIFICE & CONFETTIS DORÉS ==================== -->
-    <canvas id="fireworks-canvas" class="fixed inset-0 z-20 pointer-events-none"></canvas>
+    <div class="zone-madagascar">
+      <video id="mg-0" class="is-active" src="madagascar1.mov" autoplay muted playsinline></video>
+      <video id="mg-1" src="madagascar2.mov" autoplay muted playsinline></video>
+      <video id="mg-2" src="madagascar3.mov" autoplay muted playsinline></video>
+    </div>
 
-    <!-- ==================== ÉCRAN PRINCIPAL : COMPTE À REBOURS CENTRÉ (DUBAÏ) ==================== -->
-    <main id="countdown-screen" class="relative z-10 w-full max-w-6xl mx-auto px-6 sm:px-10 flex flex-col items-center justify-center text-center transition-opacity duration-700">
-        
-        <!-- Libellé supérieur sans drapeau -->
-        <div class="mb-4 sm:mb-6 flex items-center gap-4">
-            <span class="hidden sm:block w-12 h-[1px] bg-gradient-to-r from-transparent to-amber-300/60"></span>
-            <p class="font-display text-lg sm:text-2xl lg:text-3xl tracking-[0.22em] text-amber-200/95 font-semibold uppercase">
-                DUBAÏ — ÉMIRATS ARABES UNIS
-            </p>
-            <span class="hidden sm:block w-12 h-[1px] bg-gradient-to-l from-transparent to-amber-300/60"></span>
+    <div class="diagonal-line"></div>
+    <div class="voile-central"></div>
+    <canvas id="fireworks-layer"></canvas>
+
+    <section class="content">
+      <p class="location">— Dubaï — Émirats Arabes Unis —</p>
+      <h1 id="teaser-title" class="teaser">EN ROUTE VERS</h1>
+      <div id="year-display" class="year-display">2027</div>
+
+      <div id="countdown-box" class="countdown-box" aria-label="Compte à rebours">
+        <div>
+          <div id="days" class="unit-value">00</div>
+          <div class="unit-label">Jours</div>
         </div>
+        <div>
+          <div id="hours" class="unit-value">00</div>
+          <div class="unit-label">Heures</div>
+        </div>
+        <div>
+          <div id="minutes" class="unit-value">00</div>
+          <div class="unit-label">Minutes</div>
+        </div>
+        <div>
+          <div id="seconds" class="unit-value">00</div>
+          <div class="unit-label">Secondes</div>
+        </div>
+      </div>
 
-        <!-- Teaser au-dessus de l'année -->
-        <p class="font-display text-sm sm:text-lg lg:text-xl tracking-[0.42em] text-amber-100/80 uppercase font-normal mb-1 sm:mb-2">
-            EN ROUTE VERS
+      <div id="wishes-box" class="wishes-box">
+        <p class="wish-fr">
+          « Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »
         </p>
+        <p class="wish-mg">
+          « Arahaba tratry ity taona vaovao 2027 ity isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh!»
+        </p>
+      </div>
 
-        <!-- Titre principal -->
-        <h1 class="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.14em] gold-gradient mb-8 sm:mb-12">
-            2027
-        </h1>
-
-        <!-- Panneau central du compte à rebours -->
-        <section class="gala-panel w-full rounded-[2rem] px-5 py-8 sm:px-12 sm:py-12 lg:py-14 relative overflow-hidden">
-            <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-[1px] bg-gradient-to-r from-transparent via-amber-300/75 to-transparent"></div>
-
-            <div class="grid grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
-                <!-- Jours -->
-                <div class="unit-box rounded-2xl py-5 sm:py-8 lg:py-10 flex flex-col items-center justify-center">
-                    <div id="dubai-days" class="tabular-nums font-semibold text-white leading-none" style="font-size: clamp(2.5rem, 6.8vw, 6.2rem);">00</div>
-                    <div class="mt-3 sm:mt-4 text-[11px] sm:text-sm lg:text-base uppercase tracking-[0.28em] text-amber-200/75 font-medium">Jours</div>
-                </div>
-
-                <!-- Heures -->
-                <div class="unit-box rounded-2xl py-5 sm:py-8 lg:py-10 flex flex-col items-center justify-center">
-                    <div id="dubai-hours" class="tabular-nums font-semibold text-white leading-none" style="font-size: clamp(2.5rem, 6.8vw, 6.2rem);">00</div>
-                    <div class="mt-3 sm:mt-4 text-[11px] sm:text-sm lg:text-base uppercase tracking-[0.28em] text-amber-200/75 font-medium">Heures</div>
-                </div>
-
-                <!-- Minutes -->
-                <div class="unit-box rounded-2xl py-5 sm:py-8 lg:py-10 flex flex-col items-center justify-center">
-                    <div id="dubai-minutes" class="tabular-nums font-semibold text-white leading-none" style="font-size: clamp(2.5rem, 6.8vw, 6.2rem);">00</div>
-                    <div class="mt-3 sm:mt-4 text-[11px] sm:text-sm lg:text-base uppercase tracking-[0.28em] text-amber-200/75 font-medium">Minutes</div>
-                </div>
-
-                <!-- Secondes -->
-                <div class="unit-box rounded-2xl py-5 sm:py-8 lg:py-10 flex flex-col items-center justify-center border-amber-300/35 bg-amber-300/[0.06]">
-                    <div id="dubai-seconds" class="tabular-nums font-semibold text-amber-200 leading-none" style="font-size: clamp(2.5rem, 6.8vw, 6.2rem);">00</div>
-                    <div class="mt-3 sm:mt-4 text-[11px] sm:text-sm lg:text-base uppercase tracking-[0.28em] text-amber-200/95 font-medium">Secondes</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Heure locale de Dubaï et date complète en français -->
-        <div class="mt-8 sm:mt-10 flex flex-col items-center gap-1.5">
-            <div class="text-base sm:text-xl lg:text-2xl text-slate-200/90 font-light tracking-wide">
-                Heure de Dubaï : <span id="dubai-clock" class="tabular-nums font-semibold text-white tracking-wider">--:--:--</span>
-            </div>
-            <div id="dubai-date" class="text-xs sm:text-sm lg:text-base text-slate-400 capitalize tracking-[0.14em]">
-                -- --- ----
-            </div>
-        </div>
-    </main>
-
-    <!-- ==================== ÉCRAN DE CÉLÉBRATION BILINGUE (00h00 → 00h10 DUBAÏ) ==================== -->
-    <section id="celebration-screen" class="fixed inset-0 z-30 hidden flex-col items-center justify-center text-center px-6 sm:px-10">
-        <div class="celebration-enter gala-panel max-w-4xl w-full mx-auto rounded-[2.5rem] px-8 py-12 sm:px-14 sm:py-16 border-amber-300/35">
-            <h2 class="font-display font-bold gold-gradient tracking-[0.14em] leading-none mb-8" style="font-size: clamp(4.2rem, 10vw, 8.5rem);">
-                2027
-            </h2>
-
-            <!-- Vœux en Français -->
-            <p class="font-display text-xl sm:text-3xl lg:text-[2rem] text-white font-normal leading-relaxed max-w-3xl mx-auto">
-                Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous!
-            </p>
-
-            <!-- Ligne de séparation dorée -->
-            <div class="w-24 h-[1px] bg-gradient-to-r from-transparent via-amber-300/70 to-transparent mx-auto my-7"></div>
-
-            <!-- Vœux en Malgache -->
-            <p class="font-display text-lg sm:text-2xl lg:text-[1.65rem] text-amber-100/85 font-normal leading-relaxed max-w-3xl mx-auto">
-                Arahaba tratry ity taona vaovao 2027 ity isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh!
-            </p>
-
-            <!-- Bouton de retour visible uniquement en mode Aperçu -->
-            <div id="preview-exit-container" class="hidden mt-10">
-                <button id="exit-preview-btn" class="px-6 py-2.5 rounded-full bg-amber-300/15 hover:bg-amber-300/30 border border-amber-300/45 text-amber-100 text-sm tracking-wide transition cursor-pointer">
-                    Revenir au compte à rebours
-                </button>
-            </div>
-        </div>
+      <div class="clock-box">
+        <div id="dubai-clock">Heure de Dubaï : --:--:--</div>
+        <div id="dubai-date" class="clock-date"></div>
+      </div>
     </section>
 
-    <!-- ==================== CONTRÔLES DISCRETS (COIN INFÉRIEUR DROIT) ==================== -->
-    <div class="tv-controls fixed bottom-5 right-5 z-40 flex items-center gap-2.5">
-        <button id="test-celebration-btn" class="px-4 py-2 rounded-xl bg-black/65 hover:bg-amber-400/25 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-medium backdrop-blur-md transition cursor-pointer" title="Tester les feux d'artifice et les vœux bilingues">
-            Aperçu 00h00
-        </button>
-        <button id="fullscreen-btn" class="px-4 py-2 rounded-xl bg-black/65 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-medium backdrop-blur-md transition cursor-pointer" title="Basculer en mode plein écran">
-            Plein écran
-        </button>
+    <div class="controls-bar">
+      <button id="btn-preview" type="button">Aperçu 00h00</button>
+      <button id="btn-fullscreen" type="button">Plein écran</button>
     </div>
+  </main>
 
-    <script>
-        /* =====================================================================
-           1. LECTURE EN BOUCLE & FONDU ENCHAÎNÉ DES 3 VIDÉOS DE MADAGASCAR
-           ===================================================================== */
-        function hideMissingVideo(videoId) {
-            const video = document.getElementById(videoId);
-            if (!video) return;
-            video.addEventListener('error', () => {
-                // Conserve le dégradé de secours si le fichier vidéo local est absent
-                video.style.display = 'none';
-            });
+  <script>
+    const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
+    const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 du 1er jan 2027 à Dubaï (UTC+4)
+
+    let previewMode = false;
+    let previewStartMs = 0;
+
+    // Enchaînement fluide des 3 vidéos de Madagascar
+    const mgVideos = [
+      document.getElementById("mg-0"),
+      document.getElementById("mg-1"),
+      document.getElementById("mg-2")
+    ];
+    let currentMgIndex = 0;
+
+    function playMadagascarAt(index) {
+      mgVideos.forEach((vid, idx) => {
+        vid.classList.toggle("is-active", idx === index);
+        if (idx === index) {
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
         }
+      });
+    }
 
-        hideMissingVideo('video-dubai');
-        hideMissingVideo('video-mada-1');
-        hideMissingVideo('video-mada-2');
-        hideMissingVideo('video-mada-3');
-
-        function startMadagascarRotation() {
-            const videos = [
-                document.getElementById('video-mada-1'),
-                document.getElementById('video-mada-2'),
-                document.getElementById('video-mada-3')
-            ].filter(Boolean);
-
-            if (videos.length === 0) return;
-
-            let currentIndex = 0;
-            let fallbackTimer = null;
-
-            function playCurrentVideo() {
-                videos.forEach((v, idx) => {
-                    if (idx === currentIndex) {
-                        v.classList.add('active');
-                        try {
-                            v.currentTime = 0;
-                            const playPromise = v.play();
-                            if (playPromise && typeof playPromise.catch === 'function') {
-                                playPromise.catch(() => {});
-                            }
-                        } catch (e) {}
-                    } else {
-                        v.classList.remove('active');
-                    }
-                });
-
-                clearTimeout(fallbackTimer);
-                // Minuterie de secours (~18s) si la vidéo est absente ou bloquée
-                fallbackTimer = setTimeout(nextVideo, 18000);
-            }
-
-            function nextVideo() {
-                currentIndex = (currentIndex + 1) % videos.length;
-                playCurrentVideo();
-            }
-
-            videos.forEach((v) => {
-                v.addEventListener('ended', () => {
-                    if (v === videos[currentIndex]) {
-                        nextVideo();
-                    }
-                });
-            });
-
-            playCurrentVideo();
+    mgVideos.forEach((vid, idx) => {
+      vid.addEventListener("ended", () => {
+        currentMgIndex = (idx + 1) % mgVideos.length;
+        playMadagascarAt(currentMgIndex);
+      });
+      vid.addEventListener("timeupdate", () => {
+        if (idx === currentMgIndex && vid.duration && vid.duration - vid.currentTime <= 1.6) {
+          const nextIdx = (idx + 1) % mgVideos.length;
+          mgVideos[nextIdx].classList.add("is-active");
         }
+      });
+    });
 
-        /* =====================================================================
-           2. HORLOGE ET COMPTE À REBOURS DE DUBAÏ (UTC+4)
-           ===================================================================== */
-        // 1er janvier 2027 à 00:00:00 heure de Dubaï (UTC+4) => 31 déc 2026 20:00:00 UTC
-        const TARGET_DUBAI_UTC = Date.UTC(2026, 11, 31, 20, 0, 0);
-        // Fin des vœux : 1er janvier 2027 à 00:10:00 heure de Dubaï
-        const END_CELEBRATION_DUBAI_UTC = Date.UTC(2026, 11, 31, 20, 10, 0);
+    // Feux d'artifice légers sur canvas
+    const canvas = document.getElementById("fireworks-layer");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
 
-        const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
 
-        const dubaiTimeFmt = new Intl.DateTimeFormat('fr-FR', {
-            timeZone: 'Asia/Dubai',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
+    function spawnBurst() {
+      const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+      const cy = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
+      const palette = ["#e5c37b", "#fff3d1", "#78a88c", "#f6f4ef"];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 1.5 + Math.random() * 4.2;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          color
         });
+      }
+    }
 
-        const dubaiDateFmt = new Intl.DateTimeFormat('fr-FR', {
-            timeZone: 'Asia/Dubai',
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric'
-        });
-
-        let isPreviewMode = false;
-        let celebrationActive = false;
-
-        function setCelebrationState(active, preview = false) {
-            celebrationActive = active;
-            isPreviewMode = preview;
-            const countdownEl = document.getElementById('countdown-screen');
-            const celebEl = document.getElementById('celebration-screen');
-            const exitContainer = document.getElementById('preview-exit-container');
-
-            if (active) {
-                countdownEl.classList.add('opacity-0', 'pointer-events-none');
-                celebEl.classList.remove('hidden');
-                celebEl.classList.add('flex');
-                exitContainer.classList.toggle('hidden', !preview);
-            } else {
-                countdownEl.classList.remove('opacity-0', 'pointer-events-none');
-                celebEl.classList.add('hidden');
-                celebEl.classList.remove('flex');
-                exitContainer.classList.add('hidden');
-            }
+    let lastBurst = 0;
+    function tickFireworks(now) {
+      if (canvas.style.display === "block") {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (now - lastBurst > 900) {
+          spawnBurst();
+          lastBurst = now;
         }
-
-        function updateDubaiClock() {
-            const now = new Date();
-            const nowMs = now.getTime();
-
-            // Heure locale et date de Dubaï
-            document.getElementById('dubai-clock').textContent = dubaiTimeFmt.format(now);
-            document.getElementById('dubai-date').textContent = dubaiDateFmt.format(now);
-
-            // Calcul du compte à rebours
-            const diffMs = TARGET_DUBAI_UTC - nowMs;
-            if (diffMs <= 0) {
-                document.getElementById('dubai-days').textContent = '00';
-                document.getElementById('dubai-hours').textContent = '00';
-                document.getElementById('dubai-minutes').textContent = '00';
-                document.getElementById('dubai-seconds').textContent = '00';
-            } else {
-                const totalSeconds = Math.floor(diffMs / 1000);
-                const days = Math.floor(totalSeconds / 86400);
-                const hours = Math.floor((totalSeconds % 86400) / 3600);
-                const minutes = Math.floor((totalSeconds % 3600) / 60);
-                const seconds = totalSeconds % 60;
-
-                document.getElementById('dubai-days').textContent = pad(days);
-                document.getElementById('dubai-hours').textContent = pad(hours);
-                document.getElementById('dubai-minutes').textContent = pad(minutes);
-                document.getElementById('dubai-seconds').textContent = pad(seconds);
-            }
-
-            // Déclenchement automatique de 00:00:00 à 00:10:00 heure de Dubaï
-            if (!isPreviewMode) {
-                const inCelebrationWindow = nowMs >= TARGET_DUBAI_UTC && nowMs < END_CELEBRATION_DUBAI_UTC;
-                if (inCelebrationWindow && !celebrationActive) {
-                    setCelebrationState(true, false);
-                } else if (!inCelebrationWindow && celebrationActive) {
-                    setCelebrationState(false, false);
-                }
-            }
+        particles = particles.filter((p) => p.alpha > 0.02);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.alpha *= 0.965;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
         }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(tickFireworks);
+    }
+    requestAnimationFrame(tickFireworks);
 
-        /* =====================================================================
-           3. ANIMATION FEUX D'ARTIFICE & CONFETTIS DORÉS (CANVAS HTML5)
-           ===================================================================== */
-        const canvas = document.getElementById('fireworks-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let confetti = [];
-        let frameCount = 0;
+    function pad(n) {
+      return String(Math.max(0, Math.floor(n))).padStart(2, "0");
+    }
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+    function updateState() {
+      const nowUtcMs = Date.now();
+      const nowDubai = new Date(nowUtcMs + DUBAI_OFFSET_MS);
 
-        const goldPalette = ['#fff6d6', '#f0c975', '#d49b38', '#ffe49e', '#ffffff', '#fbbf24'];
+      const clockStr = [
+        pad(nowDubai.getUTCHours()),
+        pad(nowDubai.getUTCMinutes()),
+        pad(nowDubai.getUTCSeconds())
+      ].join(":");
+      document.getElementById("dubai-clock").textContent = `Heure de Dubaï : ${clockStr}`;
 
-        function spawnFirework() {
-            const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
-            const y = Math.random() * canvas.height * 0.48 + canvas.height * 0.08;
-            const color = goldPalette[Math.floor(Math.random() * goldPalette.length)];
-            const count = 60 + Math.floor(Math.random() * 30);
+      const formatter = new Intl.DateTimeFormat("fr-FR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Dubai"
+      });
+      const dateText = formatter.format(new Date(nowUtcMs));
+      document.getElementById("dubai-date").textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 
-            for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-                const speed = Math.random() * 4.8 + 1.4;
-                particles.push({
-                    x, y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    alpha: 1,
-                    decay: Math.random() * 0.013 + 0.008,
-                    size: Math.random() * 2.4 + 1.1,
-                    color
-                });
-            }
-        }
+      const teaserEl = document.getElementById("teaser-title");
+      const yearEl = document.getElementById("year-display");
+      const countdownBox = document.getElementById("countdown-box");
+      const wishesBox = document.getElementById("wishes-box");
 
-        function spawnConfetti() {
-            if (confetti.length > 95) return;
-            confetti.push({
-                x: Math.random() * canvas.width,
-                y: -15,
-                vx: (Math.random() - 0.5) * 1.6,
-                vy: Math.random() * 2.4 + 1.2,
-                size: Math.random() * 7 + 4,
-                rotation: Math.random() * Math.PI * 2,
-                rotSpeed: (Math.random() - 0.5) * 0.1,
-                color: goldPalette[Math.floor(Math.random() * goldPalette.length)]
-            });
-        }
+      let effectiveDubai = nowDubai;
+      if (previewMode) {
+        const elapsedSec = (nowUtcMs - previewStartMs) / 1000;
+        // Aperçu : 00h00->00h10 pendant 8s, puis 00h10+ (Bienvenue / Tongasoa en 2027)
+        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, elapsedSec < 8 ? 5 : 15, 0));
+      }
 
-        function animateFireworks() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const year = effectiveDubai.getUTCFullYear();
+      const month = effectiveDubai.getUTCMonth();
+      const day = effectiveDubai.getUTCDate();
+      const mins = effectiveDubai.getUTCHours() * 60 + effectiveDubai.getUTCMinutes();
 
-            if (celebrationActive) {
-                frameCount++;
-                if (frameCount % 30 === 0) spawnFirework();
-                if (frameCount % 4 === 0) spawnConfetti();
-            }
+      const isJan1OrLater = year > 2027 || (year === 2027 && (month > 0 || day > 1));
+      const is00to0010 = year === 2027 && month === 0 && day === 1 && mins < 10;
+      const isAfter0010 = isJan1OrLater || (year === 2027 && month === 0 && day === 1 && mins >= 10);
 
-            // Étincelles de feux d'artifice
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += 0.042;
-                p.alpha -= p.decay;
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
-                    continue;
-                }
-                ctx.save();
-                ctx.globalAlpha = p.alpha;
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            }
+      if (is00to0010) {
+        teaserEl.textContent = "BONNE ANNÉE";
+        yearEl.style.display = "block";
+        countdownBox.style.display = "none";
+        wishesBox.style.display = "block";
+        canvas.style.display = "block";
+      } else if (isAfter0010) {
+        teaserEl.textContent = "Bienvenue / Tongasoa en 2027";
+        yearEl.style.display = "none";
+        countdownBox.style.display = "none";
+        wishesBox.style.display = "block";
+        canvas.style.display = "none";
+      } else {
+        teaserEl.textContent = "EN ROUTE VERS";
+        yearEl.style.display = "block";
+        countdownBox.style.display = "grid";
+        wishesBox.style.display = "none";
+        canvas.style.display = "none";
 
-            // Confettis dorés
-            for (let i = confetti.length - 1; i >= 0; i--) {
-                const c = confetti[i];
-                c.x += c.vx;
-                c.y += c.vy;
-                c.rotation += c.rotSpeed;
-                if (c.y > canvas.height + 20) {
-                    confetti.splice(i, 1);
-                    continue;
-                }
-                ctx.save();
-                ctx.translate(c.x, c.y);
-                ctx.rotate(c.rotation);
-                ctx.fillStyle = c.color;
-                ctx.globalAlpha = celebrationActive ? 0.85 : 0.25;
-                ctx.fillRect(-c.size / 2, -c.size / 4, c.size, c.size / 2);
-                ctx.restore();
-            }
+        const diffSec = Math.max(0, Math.floor((TARGET_UTC_MS - nowUtcMs) / 1000));
+        document.getElementById("days").textContent = pad(diffSec / 86400);
+        document.getElementById("hours").textContent = pad((diffSec % 86400) / 3600);
+        document.getElementById("minutes").textContent = pad((diffSec % 3600) / 60);
+        document.getElementById("seconds").textContent = pad(diffSec % 60);
+      }
+    }
 
-            requestAnimationFrame(animateFireworks);
-        }
+    document.getElementById("btn-preview").addEventListener("click", (e) => {
+      previewMode = !previewMode;
+      previewStartMs = Date.now();
+      e.currentTarget.classList.toggle("active", previewMode);
+      updateState();
+    });
 
-        /* =====================================================================
-           4. CONTRÔLES (PLEIN ÉCRAN & APERÇU 00H00)
-           ===================================================================== */
-        document.getElementById('fullscreen-btn').addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else {
-                document.exitFullscreen().catch(() => {});
-            }
-        });
+    document.getElementById("btn-fullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
 
-        document.getElementById('test-celebration-btn').addEventListener('click', () => {
-            setCelebrationState(true, true);
-            spawnFirework();
-            setTimeout(spawnFirework, 320);
-        });
+    document.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "h") {
+        document.body.classList.toggle("hide-controls");
+      }
+    });
 
-        document.getElementById('exit-preview-btn').addEventListener('click', () => {
-            setCelebrationState(false, false);
-        });
-
-        /* =====================================================================
-           5. INITIALISATION AU CHARGEMENT
-           ===================================================================== */
-        window.onload = function () {
-            startMadagascarRotation();
-            updateDubaiClock();
-            setInterval(updateDubaiClock, 1000);
-            animateFireworks();
-        };
-    </script>
+    updateState();
+    setInterval(updateState, 1000);
+  </script>
 </body>
 </html>
