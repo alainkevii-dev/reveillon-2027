@@ -93,7 +93,7 @@
       justify-content: center;
       text-align: center;
       padding: clamp(1.2rem, 3vw, 2.8rem);
-      gap: clamp(0.85rem, 1.8vh, 1.5rem);
+      gap: clamp(0.8rem, 1.7vh, 1.45rem);
     }
 
     .location {
@@ -114,36 +114,44 @@
       text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
     }
 
-    /* États de célébration : titres imposants sur TV */
-    .content.state-midnight .teaser {
-      font-size: clamp(2.2rem, 5.2vw, 4.7rem);
-      letter-spacing: 0.14em;
-      color: var(--gold);
-      text-shadow: 0 0 42px rgba(240, 201, 117, 0.45), 0 10px 36px rgba(0, 0, 0, 0.8);
-    }
-
-    .content.state-welcome .teaser {
-      font-size: clamp(2.1rem, 4.8vw, 4.4rem);
-      letter-spacing: 0.12em;
-      line-height: 1.15;
-      color: var(--gold);
-      text-transform: none;
-      max-width: min(1180px, 95vw);
-      text-shadow: 0 0 46px rgba(240, 201, 117, 0.45), 0 10px 40px rgba(0, 0, 0, 0.85);
-    }
-
     .year-display {
       font-family: "Cinzel", serif;
       font-weight: 700;
-      font-size: clamp(3.2rem, 8vw, 7rem);
-      line-height: 1;
+      font-size: clamp(3.4rem, 8.5vw, 7.6rem);
+      line-height: 0.98;
       color: var(--gold);
-      text-shadow: 0 0 38px rgba(240, 201, 117, 0.35), 0 8px 36px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 0 42px rgba(240, 201, 117, 0.4), 0 8px 36px rgba(0, 0, 0, 0.75);
+    }
+
+    /* États de célébration : titres imposants + 2027 mis au premier plan */
+    .content.state-midnight .teaser {
+      font-size: clamp(2.1rem, 4.8vw, 4.4rem);
+      letter-spacing: 0.14em;
+      color: var(--text-main);
+      text-shadow: 0 0 38px rgba(240, 201, 117, 0.35), 0 10px 36px rgba(0, 0, 0, 0.8);
     }
 
     .content.state-midnight .year-display {
-      font-size: clamp(4.6rem, 11.5vw, 10.5rem);
-      text-shadow: 0 0 58px rgba(240, 201, 117, 0.55), 0 12px 48px rgba(0, 0, 0, 0.85);
+      font-size: clamp(5.5rem, 14vw, 13rem);
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 72px rgba(240, 201, 117, 0.68), 0 14px 52px rgba(0, 0, 0, 0.9);
+    }
+
+    .content.state-welcome .teaser {
+      font-size: clamp(1.9rem, 4.1vw, 3.8rem);
+      letter-spacing: 0.12em;
+      line-height: 1.15;
+      color: var(--text-main);
+      text-transform: none;
+      max-width: min(1180px, 95vw);
+      text-shadow: 0 0 36px rgba(240, 201, 117, 0.3), 0 10px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .content.state-welcome .year-display {
+      font-size: clamp(5.2rem, 13vw, 12.2rem);
+      letter-spacing: 0.07em;
+      margin-top: -0.2rem;
+      text-shadow: 0 0 68px rgba(240, 201, 117, 0.65), 0 14px 50px rgba(0, 0, 0, 0.9);
     }
 
     .countdown-box {
@@ -179,7 +187,7 @@
     .wishes-box {
       display: none;
       width: min(1120px, 95vw);
-      padding: clamp(1.5rem, 3vw, 2.8rem);
+      padding: clamp(1.35rem, 2.6vw, 2.4rem);
       border-radius: 24px;
       background: rgba(14, 10, 22, 0.74);
       border: 1px solid var(--gold-soft);
@@ -190,13 +198,13 @@
     .wish-fr,
     .wish-mg {
       font-family: "Cinzel", serif;
-      font-size: clamp(1.35rem, 2.65vw, 2.35rem);
-      line-height: 1.5;
+      font-size: clamp(1.25rem, 2.45vw, 2.15rem);
+      line-height: 1.48;
       color: var(--text-main);
     }
 
     .wish-mg {
-      margin-top: 1.25rem;
+      margin-top: 1.1rem;
       color: var(--gold);
     }
 
@@ -343,7 +351,7 @@
       });
     });
 
-    // === FEUX D'ARTIFICE HAUTE INTENSITÉ + CONFETTIS ===
+    // === FEUX D'ARTIFICE + CONFETTIS (OR, BLANC, VERT, ROUGE MADAGASCAR) ===
     const canvas = document.getElementById("fireworks-layer");
     const ctx = canvas.getContext("2d");
 
@@ -353,11 +361,17 @@
     let flashes = [];
 
     const PALETTES = [
-      ["#f0c975", "#ffe9a8", "#fff8dc"],
-      ["#ff6b4a", "#ffb347", "#fff1c1"],
-      ["#7bd389", "#d4fc79", "#f0c975"],
-      ["#a18cd1", "#fbc2eb", "#ffffff"],
-      ["#4facfe", "#00f2fe", "#f0c975"]
+      ["#f0c975", "#ffe9a8", "#ffffff"],
+      ["#ffffff", "#fbf8f2", "#f0c975"],
+      ["#007e3a", "#f0c975", "#ffffff"],
+      ["#fc3d32", "#f0c975", "#ffffff"]
+    ];
+
+    const CONFETTI_COLORS = [
+      "#f0c975", "#f0c975", "#ffe9a8", // dominante dorée
+      "#ffffff", "#ffffff", "#fbf8f2", // blanc
+      "#007e3a",                       // vert Madagascar
+      "#fc3d32"                        // rouge Madagascar
     ];
 
     function resizeCanvas() {
@@ -382,7 +396,6 @@
     }
 
     function explode(x, y, palette) {
-      // Flash lumineux au cœur de l'explosion
       flashes.push({ x, y, radius: 12, maxRadius: 110 + Math.random() * 70, alpha: 0.55, color: palette[1] });
 
       const count = 85 + Math.floor(Math.random() * 45);
@@ -406,7 +419,6 @@
     }
 
     function spawnConfettiBurst(amount) {
-      const colors = ["#f0c975", "#ffe9a8", "#ff6b4a", "#7bd389", "#fbf8f2", "#e8b4bc"];
       for (let i = 0; i < amount; i++) {
         confetti.push({
           x: Math.random() * canvas.width,
@@ -418,8 +430,8 @@
           rot: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 0.16,
           sway: Math.random() * Math.PI * 2,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: 0.95
+          color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+          alpha: 0.96
         });
       }
     }
@@ -433,29 +445,24 @@
 
       if (active) {
         if (!wasCelebrating) {
-          // Grande salve d'ouverture dès la première seconde
           for (let i = 0; i < 4; i++) launchRocket();
           spawnConfettiBurst(120);
           wasCelebrating = true;
         }
 
-        // Nettoyage semi-transparent pour garder les traînées lumineuses sans assombrir les vidéos
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Salves rapprochées de 2 à 3 fusées
         if (now - lastSalvo > 550) {
           const salvoSize = Math.random() > 0.45 ? 2 : 3;
           for (let i = 0; i < salvoSize; i++) launchRocket();
           lastSalvo = now;
         }
 
-        // Pluie continue de confettis
         if (now - lastConfetti > 260 && confetti.length < 220) {
           spawnConfettiBurst(14);
           lastConfetti = now;
         }
 
-        // Flashs
         flashes = flashes.filter((f) => f.alpha > 0.02);
         for (const f of flashes) {
           const grad = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.radius);
@@ -470,7 +477,6 @@
           f.alpha *= 0.84;
         }
 
-        // Fusées montantes
         const nextRockets = [];
         for (const r of rockets) {
           r.trail.push({ x: r.x, y: r.y });
@@ -504,7 +510,6 @@
         }
         rockets = nextRockets;
 
-        // Étincelles d'explosion
         sparks = sparks.filter((s) => s.alpha > 0.02);
         for (const s of sparks) {
           s.trail.push({ x: s.x, y: s.y });
@@ -534,7 +539,6 @@
           ctx.fill();
         }
 
-        // Confettis virevoltants
         confetti = confetti.filter((c) => c.y < canvas.height + 30);
         for (const c of confetti) {
           c.sway += 0.06;
@@ -601,7 +605,6 @@
       let effectiveDubai = nowDubai;
       if (previewMode) {
         const elapsedSec = (nowUtcMs - previewStartMs) / 1000;
-        // Aperçu : 12 secondes de feu d'artifice & confettis puis passage à Bienvenue / Tongasoa en 2027
         effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, elapsedSec < 12 ? 5 : 15, 0));
       }
 
@@ -619,19 +622,22 @@
       if (is00to0010) {
         contentEl.classList.add("state-midnight");
         teaserEl.textContent = "BONNE ANNÉE";
+        yearEl.textContent = "2027";
         yearEl.style.display = "block";
         countdownBox.style.display = "none";
         wishesBox.style.display = "block";
         canvas.style.display = "block";
       } else if (isAfter0010) {
         contentEl.classList.add("state-welcome");
-        teaserEl.textContent = "Bienvenue / Tongasoa en 2027";
-        yearEl.style.display = "none";
+        teaserEl.textContent = "Bienvenue / Tongasoa 2027";
+        yearEl.textContent = "2027";
+        yearEl.style.display = "block";
         countdownBox.style.display = "none";
         wishesBox.style.display = "block";
         canvas.style.display = "none";
       } else {
         teaserEl.textContent = "EN ROUTE VERS";
+        yearEl.textContent = "2027";
         yearEl.style.display = "block";
         countdownBox.style.display = "grid";
         wishesBox.style.display = "none";
