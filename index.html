@@ -184,27 +184,28 @@
       color: var(--gold);
     }
 
+    /* Bloc de vœux affiné et aéré pour laisser respirer la vidéo */
     .wishes-box {
       display: none;
-      width: min(1120px, 95vw);
-      padding: clamp(1.35rem, 2.6vw, 2.4rem);
-      border-radius: 24px;
-      background: rgba(14, 10, 22, 0.74);
+      width: min(860px, 88vw);
+      padding: clamp(1rem, 2vw, 1.75rem) clamp(1.3rem, 2.6vw, 2.2rem);
+      border-radius: 22px;
+      background: rgba(14, 10, 22, 0.68);
       border: 1px solid var(--gold-soft);
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(10px);
     }
 
     .wish-fr,
     .wish-mg {
       font-family: "Cinzel", serif;
-      font-size: clamp(1.25rem, 2.45vw, 2.15rem);
-      line-height: 1.48;
+      font-size: clamp(0.95rem, 1.65vw, 1.45rem);
+      line-height: 1.5;
       color: var(--text-main);
     }
 
     .wish-mg {
-      margin-top: 1.1rem;
+      margin-top: 0.85rem;
       color: var(--gold);
     }
 
@@ -629,7 +630,7 @@
         canvas.style.display = "block";
       } else if (isAfter0010) {
         contentEl.classList.add("state-welcome");
-        teaserEl.textContent = "Bienvenue / Tongasoa 2027";
+        teaserEl.textContent = "Bienvenue / Tongasoa";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
         countdownBox.style.display = "none";
