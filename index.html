@@ -92,6 +92,13 @@
       background:
         radial-gradient(circle at 50% 48%, rgba(240, 201, 117, 0.14) 0%, transparent 58%),
         radial-gradient(circle at center, rgba(9, 7, 13, 0.34) 0%, rgba(9, 7, 13, 0.78) 100%);
+      transition: background 0.22s ease;
+    }
+
+    .stage.is-final-pulse .festive-overlay {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(240, 201, 117, 0.34) 0%, transparent 64%),
+        radial-gradient(circle at center, rgba(9, 7, 13, 0.22) 0%, rgba(9, 7, 13, 0.72) 100%);
     }
 
     .content {
@@ -195,6 +202,57 @@
       color: var(--gold);
     }
 
+    /* Compte à rebours final 30s -> 0s */
+    .final-countdown {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: clamp(150px, 28vh, 290px);
+      padding: 0.4rem 1.8rem;
+    }
+
+    .final-number {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.9;
+      font-size: clamp(6rem, 22vw, 17rem);
+      color: var(--text-main);
+      text-shadow: 0 10px 45px rgba(0, 0, 0, 0.75);
+      transition: color 0.25s ease;
+    }
+
+    .final-countdown.is-hot .final-number {
+      color: var(--gold);
+    }
+
+    .final-countdown.beat .final-number {
+      animation: finalBeat 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes finalBeat {
+      0% {
+        transform: translateY(14px) scale(0.76);
+        opacity: 0.25;
+        filter: brightness(2.2) drop-shadow(0 0 48px rgba(240, 201, 117, 0.95));
+      }
+      22% {
+        transform: translateY(-6px) scale(1.16);
+        opacity: 1;
+        filter: brightness(1.65) drop-shadow(0 0 38px rgba(255, 248, 220, 0.85));
+      }
+      55% {
+        transform: translateY(2px) scale(0.98);
+        filter: brightness(1.15) drop-shadow(0 0 22px rgba(240, 201, 117, 0.5));
+      }
+      100% {
+        transform: translateY(-3px) scale(1.02);
+        opacity: 1;
+        filter: brightness(1) drop-shadow(0 0 14px rgba(240, 201, 117, 0.35));
+      }
+    }
+
+    /* Bloc de vœux affiné et aéré pour laisser respirer la vidéo */
     .wishes-box {
       display: none;
       width: min(860px, 88vw);
@@ -309,6 +367,10 @@
         </div>
       </div>
 
+      <div id="final-countdown" class="final-countdown" aria-live="assertive">
+        <div id="final-number" class="final-number">30</div>
+      </div>
+
       <div id="wishes-box" class="wishes-box">
         <p class="wish-fr">
           « Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »
@@ -325,6 +387,7 @@
     </section>
 
     <div class="controls-bar">
+      <button id="btn-preview-30s" type="button">Aperçu 30s</button>
       <button id="btn-preview" type="button">Aperçu 00h00</button>
       <button id="btn-fullscreen" type="button">Plein écran</button>
     </div>
@@ -335,7 +398,10 @@
     const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 du 1er jan 2027 à Dubaï (UTC+4)
 
     let previewMode = false;
-    let isMidnightActive = false;
+    let preview30sMode = false;
+    let preview30sStartMs = 0;
+    let lastFinalSec = null;
+    let pulseTimeout = null;
 
     function createPlaylist(videos, crossfadeSec) {
       let currentIndex = 0;
@@ -416,7 +482,38 @@
         fwPlaylist.stop();
         bgPlaylist.start();
       }
-      isMidnightActive = midnightMode;
+    }
+
+    function triggerFinalBeat(sec) {
+      const stageEl = document.getElementById("stage");
+      const finalBox = document.getElementById("final-countdown");
+      const isHot = sec <= 10;
+
+      finalBox.classList.toggle("is-hot", isHot);
+
+      if (isHot && lastFinalSec !== sec) {
+        finalBox.classList.remove("beat");
+        void finalBox.offsetWidth;
+        finalBox.classList.add("beat");
+
+        stageEl.classList.remove("is-final-pulse");
+        void stageEl.offsetWidth;
+        stageEl.classList.add("is-final-pulse");
+
+        clearTimeout(pulseTimeout);
+        pulseTimeout = setTimeout(() => {
+          stageEl.classList.remove("is-final-pulse");
+        }, 420);
+      }
+
+      lastFinalSec = sec;
+    }
+
+    function resetFinalCountdown(finalBox) {
+      finalBox.style.display = "none";
+      finalBox.classList.remove("is-hot", "beat");
+      document.getElementById("stage").classList.remove("is-final-pulse");
+      lastFinalSec = null;
     }
 
     function pad(n) {
@@ -448,7 +545,35 @@
       const teaserEl = document.getElementById("teaser-title");
       const yearEl = document.getElementById("year-display");
       const countdownBox = document.getElementById("countdown-box");
+      const finalBox = document.getElementById("final-countdown");
+      const finalNumEl = document.getElementById("final-number");
       const wishesBox = document.getElementById("wishes-box");
+
+      // Aperçu 30s : joue 30 -> 0, puis bascule sur l'aperçu 00h00 (vidéos feux d'artifice)
+      if (preview30sMode) {
+        const elapsedSec = Math.floor((nowUtcMs - preview30sStartMs) / 1000);
+        const simSec = 30 - elapsedSec;
+
+        contentEl.classList.remove("state-midnight", "state-welcome");
+        syncVideos(false);
+
+        if (simSec >= 0) {
+          teaserEl.textContent = "EN ROUTE VERS";
+          yearEl.textContent = "2027";
+          yearEl.style.display = "block";
+          countdownBox.style.display = "none";
+          wishesBox.style.display = "none";
+          finalBox.style.display = "flex";
+          finalNumEl.textContent = String(simSec);
+          triggerFinalBeat(simSec);
+          return;
+        }
+
+        preview30sMode = false;
+        previewMode = true;
+        document.getElementById("btn-preview-30s").classList.remove("active");
+        document.getElementById("btn-preview").classList.add("active");
+      }
 
       let effectiveDubai = nowDubai;
       if (previewMode) {
@@ -467,6 +592,7 @@
       contentEl.classList.remove("state-midnight", "state-welcome");
 
       if (is00to0010) {
+        resetFinalCountdown(finalBox);
         contentEl.classList.add("state-midnight");
         teaserEl.textContent = "BONNE ANNÉE";
         yearEl.textContent = "2027";
@@ -475,6 +601,7 @@
         wishesBox.style.display = "block";
         syncVideos(true);
       } else if (isAfter0010) {
+        resetFinalCountdown(finalBox);
         contentEl.classList.add("state-welcome");
         teaserEl.textContent = "Bienvenue / Tongasoa";
         yearEl.textContent = "2027";
@@ -486,20 +613,42 @@
         teaserEl.textContent = "EN ROUTE VERS";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
-        countdownBox.style.display = "grid";
         wishesBox.style.display = "none";
         syncVideos(false);
 
         const diffSec = Math.max(0, Math.floor((TARGET_UTC_MS - nowUtcMs) / 1000));
-        document.getElementById("days").textContent = pad(diffSec / 86400);
-        document.getElementById("hours").textContent = pad((diffSec % 86400) / 3600);
-        document.getElementById("minutes").textContent = pad((diffSec % 3600) / 60);
-        document.getElementById("seconds").textContent = pad(diffSec % 60);
+
+        if (diffSec <= 30) {
+          countdownBox.style.display = "none";
+          finalBox.style.display = "flex";
+          finalNumEl.textContent = String(diffSec);
+          triggerFinalBeat(diffSec);
+        } else {
+          resetFinalCountdown(finalBox);
+          countdownBox.style.display = "grid";
+
+          document.getElementById("days").textContent = pad(diffSec / 86400);
+          document.getElementById("hours").textContent = pad((diffSec % 86400) / 3600);
+          document.getElementById("minutes").textContent = pad((diffSec % 3600) / 60);
+          document.getElementById("seconds").textContent = pad(diffSec % 60);
+        }
       }
     }
 
+    document.getElementById("btn-preview-30s").addEventListener("click", (e) => {
+      preview30sMode = !preview30sMode;
+      previewMode = false;
+      preview30sStartMs = Date.now();
+      lastFinalSec = null;
+      document.getElementById("btn-preview").classList.remove("active");
+      e.currentTarget.classList.toggle("active", preview30sMode);
+      updateState();
+    });
+
     document.getElementById("btn-preview").addEventListener("click", (e) => {
       previewMode = !previewMode;
+      preview30sMode = false;
+      document.getElementById("btn-preview-30s").classList.remove("active");
       e.currentTarget.classList.toggle("active", previewMode);
       updateState();
     });
