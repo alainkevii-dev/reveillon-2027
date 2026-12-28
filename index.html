@@ -9,11 +9,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #070a12;
-      --gold: #e5c37b;
-      --gold-soft: rgba(229, 195, 123, 0.35);
-      --text-main: #f6f4ef;
-      --text-muted: rgba(246, 244, 239, 0.78);
+      --bg-deep: #09070d;
+      --gold: #f0c975;
+      --gold-soft: rgba(240, 201, 117, 0.38);
+      --text-main: #fbf8f2;
+      --text-muted: rgba(251, 248, 242, 0.82);
     }
 
     * {
@@ -36,71 +36,40 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 50%, #11182b 0%, var(--bg-deep) 78%);
+      background: radial-gradient(circle at 50% 42%, #261826 0%, #110d1b 52%, var(--bg-deep) 100%);
     }
 
-    /* Zones vidéo diagonales élargies (~80% de visibilité combinée autour du centre) */
-    .zone-dubai,
-    .zone-madagascar {
+    /* Fond plein écran en fondu enchaîné (sans découpe diagonale) */
+    .bg-videos {
       position: absolute;
       inset: 0;
       pointer-events: none;
     }
 
-    .zone-dubai {
-      clip-path: polygon(0 0, 74% 0, 26% 100%, 0 100%);
-      background: linear-gradient(135deg, rgba(229, 195, 123, 0.14), rgba(7, 10, 18, 0.85));
-    }
-
-    .zone-madagascar {
-      clip-path: polygon(74% 0, 100% 0, 100% 100%, 26% 100%);
-      background: linear-gradient(315deg, rgba(120, 168, 140, 0.14), rgba(7, 10, 18, 0.85));
-    }
-
-    .zone-dubai video,
-    .zone-madagascar video {
+    .bg-videos video {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.72;
-      transition: opacity 1.6s ease;
-    }
-
-    .zone-madagascar video {
       opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 2.2s ease, transform 12s ease;
     }
 
-    .zone-madagascar video.is-active {
-      opacity: 0.72;
+    .bg-videos video.is-active {
+      opacity: 0.62;
+      transform: scale(1);
     }
 
-    /* Séparateur diagonal discret */
-    .diagonal-line {
+    /* Halo festif + vignetage pour garder le texte éclatant */
+    .festive-overlay {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(
-        to top right,
-        transparent calc(50% - 1px),
-        var(--gold-soft) 50%,
-        transparent calc(50% + 1px)
-      );
-      opacity: 0.45;
-    }
-
-    /* Voile central léger pour garder la lisibilité sans étouffer les vidéos */
-    .voile-central {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        ellipse at center,
-        rgba(7, 10, 18, 0.56) 0%,
-        rgba(7, 10, 18, 0.24) 62%,
-        rgba(7, 10, 18, 0.08) 100%
-      );
+      background:
+        radial-gradient(circle at 50% 48%, rgba(240, 201, 117, 0.16) 0%, transparent 58%),
+        radial-gradient(circle at center, rgba(9, 7, 13, 0.36) 0%, rgba(9, 7, 13, 0.8) 100%);
     }
 
     #fireworks-layer {
@@ -110,7 +79,7 @@
       height: 100%;
       pointer-events: none;
       display: none;
-      z-index: 2;
+      z-index: 4;
     }
 
     .content {
@@ -123,33 +92,58 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 2rem;
-      gap: 1.15rem;
+      padding: clamp(1.2rem, 3vw, 2.8rem);
+      gap: clamp(0.85rem, 1.8vh, 1.5rem);
     }
 
     .location {
       font-family: "Cinzel", serif;
       letter-spacing: 0.28em;
-      font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+      font-size: clamp(0.88rem, 1.5vw, 1.25rem);
       color: var(--gold);
       text-transform: uppercase;
     }
 
     .teaser {
       font-family: "Cinzel", serif;
-      letter-spacing: 0.22em;
-      font-size: clamp(1.1rem, 2.3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      font-size: clamp(1.35rem, 3vw, 2.8rem);
       color: var(--text-main);
       text-transform: uppercase;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    /* États de célébration : titres imposants sur TV */
+    .content.state-midnight .teaser {
+      font-size: clamp(2.2rem, 5.2vw, 4.7rem);
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-shadow: 0 0 42px rgba(240, 201, 117, 0.45), 0 10px 36px rgba(0, 0, 0, 0.8);
+    }
+
+    .content.state-welcome .teaser {
+      font-size: clamp(2.1rem, 4.8vw, 4.4rem);
+      letter-spacing: 0.12em;
+      line-height: 1.15;
+      color: var(--gold);
+      text-transform: none;
+      max-width: min(1180px, 95vw);
+      text-shadow: 0 0 46px rgba(240, 201, 117, 0.45), 0 10px 40px rgba(0, 0, 0, 0.85);
     }
 
     .year-display {
       font-family: "Cinzel", serif;
       font-weight: 700;
-      font-size: clamp(3rem, 7.5vw, 6.5rem);
+      font-size: clamp(3.2rem, 8vw, 7rem);
       line-height: 1;
       color: var(--gold);
-      text-shadow: 0 8px 36px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 0 38px rgba(240, 201, 117, 0.35), 0 8px 36px rgba(0, 0, 0, 0.7);
+    }
+
+    .content.state-midnight .year-display {
+      font-size: clamp(4.6rem, 11.5vw, 10.5rem);
+      text-shadow: 0 0 58px rgba(240, 201, 117, 0.55), 0 12px 48px rgba(0, 0, 0, 0.85);
     }
 
     .countdown-box {
@@ -158,10 +152,11 @@
       gap: clamp(0.6rem, 1.6vw, 1.4rem);
       width: min(860px, 94vw);
       padding: clamp(1rem, 2.2vw, 1.8rem);
-      border-radius: 20px;
-      background: rgba(7, 10, 18, 0.56);
+      border-radius: 22px;
+      background: rgba(14, 10, 22, 0.62);
       border: 1px solid var(--gold-soft);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
     }
 
     .unit-value {
@@ -183,24 +178,25 @@
 
     .wishes-box {
       display: none;
-      width: min(920px, 94vw);
-      padding: clamp(1.2rem, 2.6vw, 2.2rem);
-      border-radius: 22px;
-      background: rgba(7, 10, 18, 0.66);
+      width: min(1120px, 95vw);
+      padding: clamp(1.5rem, 3vw, 2.8rem);
+      border-radius: 24px;
+      background: rgba(14, 10, 22, 0.74);
       border: 1px solid var(--gold-soft);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
       backdrop-filter: blur(10px);
     }
 
     .wish-fr,
     .wish-mg {
       font-family: "Cinzel", serif;
-      font-size: clamp(1.05rem, 2vw, 1.65rem);
-      line-height: 1.55;
+      font-size: clamp(1.35rem, 2.65vw, 2.35rem);
+      line-height: 1.5;
       color: var(--text-main);
     }
 
     .wish-mg {
-      margin-top: 1rem;
+      margin-top: 1.25rem;
       color: var(--gold);
     }
 
@@ -217,7 +213,6 @@
       margin-top: 0.15rem;
     }
 
-    /* Contrôles discret en bas à droite, masqués en plein écran ou via la touche H */
     .controls-bar {
       position: fixed;
       right: 18px;
@@ -229,7 +224,7 @@
     }
 
     .controls-bar button {
-      background: rgba(7, 10, 18, 0.72);
+      background: rgba(14, 10, 22, 0.76);
       color: var(--text-main);
       border: 1px solid var(--gold-soft);
       border-radius: 10px;
@@ -254,21 +249,17 @@
 </head>
 <body>
   <main class="stage">
-    <div class="zone-dubai">
-      <video id="video-dubai" src="dubai.MP4" autoplay muted loop playsinline></video>
+    <div class="bg-videos">
+      <video id="bg-0" class="is-active" src="dubai.MP4" autoplay muted playsinline></video>
+      <video id="bg-1" src="madagascar1.mov" autoplay muted playsinline></video>
+      <video id="bg-2" src="madagascar2.mov" autoplay muted playsinline></video>
+      <video id="bg-3" src="madagascar3.mov" autoplay muted playsinline></video>
     </div>
 
-    <div class="zone-madagascar">
-      <video id="mg-0" class="is-active" src="madagascar1.mov" autoplay muted playsinline></video>
-      <video id="mg-1" src="madagascar2.mov" autoplay muted playsinline></video>
-      <video id="mg-2" src="madagascar3.mov" autoplay muted playsinline></video>
-    </div>
-
-    <div class="diagonal-line"></div>
-    <div class="voile-central"></div>
+    <div class="festive-overlay"></div>
     <canvas id="fireworks-layer"></canvas>
 
-    <section class="content">
+    <section id="content-section" class="content">
       <p class="location">— Dubaï — Émirats Arabes Unis —</p>
       <h1 id="teaser-title" class="teaser">EN ROUTE VERS</h1>
       <div id="year-display" class="year-display">2027</div>
@@ -320,16 +311,17 @@
     let previewMode = false;
     let previewStartMs = 0;
 
-    // Enchaînement fluide des 3 vidéos de Madagascar
-    const mgVideos = [
-      document.getElementById("mg-0"),
-      document.getElementById("mg-1"),
-      document.getElementById("mg-2")
+    // Fondu enchaîné plein écran des 4 vidéos (Dubaï puis Madagascar 1, 2, 3)
+    const bgVideos = [
+      document.getElementById("bg-0"),
+      document.getElementById("bg-1"),
+      document.getElementById("bg-2"),
+      document.getElementById("bg-3")
     ];
-    let currentMgIndex = 0;
+    let currentBgIndex = 0;
 
-    function playMadagascarAt(index) {
-      mgVideos.forEach((vid, idx) => {
+    function playBgAt(index) {
+      bgVideos.forEach((vid, idx) => {
         vid.classList.toggle("is-active", idx === index);
         if (idx === index) {
           vid.currentTime = 0;
@@ -338,23 +330,35 @@
       });
     }
 
-    mgVideos.forEach((vid, idx) => {
+    bgVideos.forEach((vid, idx) => {
       vid.addEventListener("ended", () => {
-        currentMgIndex = (idx + 1) % mgVideos.length;
-        playMadagascarAt(currentMgIndex);
+        currentBgIndex = (idx + 1) % bgVideos.length;
+        playBgAt(currentBgIndex);
       });
       vid.addEventListener("timeupdate", () => {
-        if (idx === currentMgIndex && vid.duration && vid.duration - vid.currentTime <= 1.6) {
-          const nextIdx = (idx + 1) % mgVideos.length;
-          mgVideos[nextIdx].classList.add("is-active");
+        if (idx === currentBgIndex && vid.duration && vid.duration - vid.currentTime <= 2.2) {
+          const nextIdx = (idx + 1) % bgVideos.length;
+          bgVideos[nextIdx].classList.add("is-active");
         }
       });
     });
 
-    // Feux d'artifice légers sur canvas
+    // === FEUX D'ARTIFICE HAUTE INTENSITÉ + CONFETTIS ===
     const canvas = document.getElementById("fireworks-layer");
     const ctx = canvas.getContext("2d");
-    let particles = [];
+
+    let rockets = [];
+    let sparks = [];
+    let confetti = [];
+    let flashes = [];
+
+    const PALETTES = [
+      ["#f0c975", "#ffe9a8", "#fff8dc"],
+      ["#ff6b4a", "#ffb347", "#fff1c1"],
+      ["#7bd389", "#d4fc79", "#f0c975"],
+      ["#a18cd1", "#fbc2eb", "#ffffff"],
+      ["#4facfe", "#00f2fe", "#f0c975"]
+    ];
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
@@ -363,50 +367,205 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function spawnBurst() {
-      const cx = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
-      const cy = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
-      const palette = ["#e5c37b", "#fff3d1", "#78a88c", "#f6f4ef"];
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = 1.5 + Math.random() * 4.2;
-        particles.push({
-          x: cx,
-          y: cy,
+    function launchRocket() {
+      const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      rockets.push({
+        x: Math.random() * canvas.width * 0.84 + canvas.width * 0.08,
+        y: canvas.height + 10,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: -(11 + Math.random() * 5.5),
+        targetY: Math.random() * canvas.height * 0.42 + canvas.height * 0.08,
+        color: palette[0],
+        palette,
+        trail: []
+      });
+    }
+
+    function explode(x, y, palette) {
+      // Flash lumineux au cœur de l'explosion
+      flashes.push({ x, y, radius: 12, maxRadius: 110 + Math.random() * 70, alpha: 0.55, color: palette[1] });
+
+      const count = 85 + Math.floor(Math.random() * 45);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (1.8 + Math.random() * 7.8) * (i % 5 === 0 ? 0.55 : 1);
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        sparks.push({
+          x,
+          y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          color
+          decay: 0.01 + Math.random() * 0.012,
+          size: 2 + Math.random() * 2.6,
+          color,
+          twinkle: Math.random() > 0.55,
+          trail: []
         });
       }
     }
 
-    let lastBurst = 0;
-    function tickFireworks(now) {
-      if (canvas.style.display === "block") {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (now - lastBurst > 900) {
-          spawnBurst();
-          lastBurst = now;
+    function spawnConfettiBurst(amount) {
+      const colors = ["#f0c975", "#ffe9a8", "#ff6b4a", "#7bd389", "#fbf8f2", "#e8b4bc"];
+      for (let i = 0; i < amount; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -15 - Math.random() * 40,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 2.6,
+          vy: 2.2 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16,
+          sway: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 0.95
+        });
+      }
+    }
+
+    let lastSalvo = 0;
+    let lastConfetti = 0;
+    let wasCelebrating = false;
+
+    function tickCelebration(now) {
+      const active = canvas.style.display === "block";
+
+      if (active) {
+        if (!wasCelebrating) {
+          // Grande salve d'ouverture dès la première seconde
+          for (let i = 0; i < 4; i++) launchRocket();
+          spawnConfettiBurst(120);
+          wasCelebrating = true;
         }
-        particles = particles.filter((p) => p.alpha > 0.02);
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.04;
-          p.alpha *= 0.965;
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
+
+        // Nettoyage semi-transparent pour garder les traînées lumineuses sans assombrir les vidéos
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Salves rapprochées de 2 à 3 fusées
+        if (now - lastSalvo > 550) {
+          const salvoSize = Math.random() > 0.45 ? 2 : 3;
+          for (let i = 0; i < salvoSize; i++) launchRocket();
+          lastSalvo = now;
+        }
+
+        // Pluie continue de confettis
+        if (now - lastConfetti > 260 && confetti.length < 220) {
+          spawnConfettiBurst(14);
+          lastConfetti = now;
+        }
+
+        // Flashs
+        flashes = flashes.filter((f) => f.alpha > 0.02);
+        for (const f of flashes) {
+          const grad = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.radius);
+          grad.addColorStop(0, f.color);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.globalAlpha = f.alpha;
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+          ctx.fill();
+          f.radius += (f.maxRadius - f.radius) * 0.22;
+          f.alpha *= 0.84;
+        }
+
+        // Fusées montantes
+        const nextRockets = [];
+        for (const r of rockets) {
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 7) r.trail.shift();
+
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vy += 0.14;
+
+          ctx.globalAlpha = 0.7;
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          r.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= -0.5) {
+            explode(r.x, r.y, r.palette);
+          } else {
+            nextRockets.push(r);
+          }
+        }
+        rockets = nextRockets;
+
+        // Étincelles d'explosion
+        sparks = sparks.filter((s) => s.alpha > 0.02);
+        for (const s of sparks) {
+          s.trail.push({ x: s.x, y: s.y });
+          if (s.trail.length > 5) s.trail.shift();
+
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.968;
+          s.vy = s.vy * 0.968 + 0.065;
+          s.alpha -= s.decay;
+
+          ctx.globalAlpha = Math.max(0, s.alpha * 0.55);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.size * 0.75;
+          ctx.beginPath();
+          s.trail.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+
+          const flicker = s.twinkle && Math.random() > 0.5 ? 0.35 : 1;
+          ctx.globalAlpha = Math.max(0, s.alpha * flicker);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        // Confettis virevoltants
+        confetti = confetti.filter((c) => c.y < canvas.height + 30);
+        for (const c of confetti) {
+          c.sway += 0.06;
+          c.x += c.vx + Math.sin(c.sway) * 0.85;
+          c.y += c.vy;
+          c.rot += c.vRot;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = c.alpha;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+
         ctx.globalAlpha = 1;
+      } else {
+        if (wasCelebrating) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          rockets = [];
+          sparks = [];
+          confetti = [];
+          flashes = [];
+          wasCelebrating = false;
+        }
       }
-      requestAnimationFrame(tickFireworks);
+
+      requestAnimationFrame(tickCelebration);
     }
-    requestAnimationFrame(tickFireworks);
+    requestAnimationFrame(tickCelebration);
 
     function pad(n) {
       return String(Math.max(0, Math.floor(n))).padStart(2, "0");
@@ -433,6 +592,7 @@
       const dateText = formatter.format(new Date(nowUtcMs));
       document.getElementById("dubai-date").textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 
+      const contentEl = document.getElementById("content-section");
       const teaserEl = document.getElementById("teaser-title");
       const yearEl = document.getElementById("year-display");
       const countdownBox = document.getElementById("countdown-box");
@@ -441,8 +601,8 @@
       let effectiveDubai = nowDubai;
       if (previewMode) {
         const elapsedSec = (nowUtcMs - previewStartMs) / 1000;
-        // Aperçu : 00h00->00h10 pendant 8s, puis 00h10+ (Bienvenue / Tongasoa en 2027)
-        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, elapsedSec < 8 ? 5 : 15, 0));
+        // Aperçu : 12 secondes de feu d'artifice & confettis puis passage à Bienvenue / Tongasoa en 2027
+        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, elapsedSec < 12 ? 5 : 15, 0));
       }
 
       const year = effectiveDubai.getUTCFullYear();
@@ -454,13 +614,17 @@
       const is00to0010 = year === 2027 && month === 0 && day === 1 && mins < 10;
       const isAfter0010 = isJan1OrLater || (year === 2027 && month === 0 && day === 1 && mins >= 10);
 
+      contentEl.classList.remove("state-midnight", "state-welcome");
+
       if (is00to0010) {
+        contentEl.classList.add("state-midnight");
         teaserEl.textContent = "BONNE ANNÉE";
         yearEl.style.display = "block";
         countdownBox.style.display = "none";
         wishesBox.style.display = "block";
         canvas.style.display = "block";
       } else if (isAfter0010) {
+        contentEl.classList.add("state-welcome");
         teaserEl.textContent = "Bienvenue / Tongasoa en 2027";
         yearEl.style.display = "none";
         countdownBox.style.display = "none";
