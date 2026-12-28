@@ -40,33 +40,29 @@
     }
 
     /* Couches vidéo plein écran en fondu enchaîné */
-    .bg-videos,
-    .fireworks-videos {
+    .madagascar-videos,
+    .fireworks-videos,
+    .dubai-videos {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      opacity: 0;
       transition: opacity 1.1s ease;
     }
 
-    .fireworks-videos {
-      opacity: 0;
-      z-index: 1;
-    }
+    .madagascar-videos { z-index: 0; }
+    .fireworks-videos { z-index: 1; }
+    .dubai-videos { z-index: 1; }
 
-    .bg-videos {
-      z-index: 0;
-    }
-
-    .stage.is-midnight-videos .fireworks-videos {
+    .stage.layer-madagascar .madagascar-videos,
+    .stage.layer-fireworks .fireworks-videos,
+    .stage.layer-dubai .dubai-videos {
       opacity: 1;
     }
 
-    .stage.is-midnight-videos .bg-videos {
-      opacity: 0;
-    }
-
-    .bg-videos video,
-    .fireworks-videos video {
+    .madagascar-videos video,
+    .fireworks-videos video,
+    .dubai-videos video {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -77,8 +73,9 @@
       transition: opacity 1.2s ease, transform 12s ease;
     }
 
-    .bg-videos video.is-active,
-    .fireworks-videos video.is-active {
+    .madagascar-videos video.is-active,
+    .fireworks-videos video.is-active,
+    .dubai-videos video.is-active {
       opacity: 0.68;
       transform: scale(1);
     }
@@ -115,23 +112,16 @@
       gap: clamp(0.8rem, 1.7vh, 1.45rem);
     }
 
-    .location {
-      font-family: "Cinzel", serif;
-      letter-spacing: 0.28em;
-      font-size: clamp(0.88rem, 1.5vw, 1.25rem);
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-
     .teaser {
       font-family: "Cinzel", serif;
       font-weight: 700;
-      letter-spacing: 0.18em;
-      font-size: clamp(1.35rem, 3vw, 2.8rem);
+      letter-spacing: 0.16em;
+      font-size: clamp(1.3rem, 2.9vw, 2.7rem);
       color: var(--text-main);
       text-transform: uppercase;
       text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
       min-height: 1.2em;
+      max-width: min(1160px, 94vw);
     }
 
     .year-display {
@@ -146,7 +136,6 @@
     .content.state-midnight .teaser {
       font-size: clamp(2.1rem, 4.8vw, 4.4rem);
       letter-spacing: 0.14em;
-      color: var(--text-main);
       text-shadow: 0 0 38px rgba(240, 201, 117, 0.35), 0 10px 36px rgba(0, 0, 0, 0.8);
     }
 
@@ -157,17 +146,14 @@
     }
 
     .content.state-welcome .teaser {
-      font-size: clamp(1.9rem, 4.1vw, 3.8rem);
+      font-size: clamp(1.8rem, 3.8vw, 3.5rem);
       letter-spacing: 0.12em;
-      line-height: 1.15;
-      color: var(--text-main);
-      text-transform: none;
-      max-width: min(1180px, 95vw);
+      line-height: 1.18;
       text-shadow: 0 0 36px rgba(240, 201, 117, 0.3), 0 10px 40px rgba(0, 0, 0, 0.85);
     }
 
     .content.state-welcome .year-display {
-      font-size: clamp(5.2rem, 13vw, 12.2rem);
+      font-size: clamp(5rem, 12.5vw, 11.8rem);
       letter-spacing: 0.07em;
       margin-top: -0.2rem;
       text-shadow: 0 0 68px rgba(240, 201, 117, 0.65), 0 14px 50px rgba(0, 0, 0, 0.9);
@@ -184,6 +170,15 @@
       border: 1px solid var(--gold-soft);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(10px);
+    }
+
+    .countdown-box.no-days {
+      grid-template-columns: repeat(3, minmax(96px, 1fr));
+      width: min(690px, 94vw);
+    }
+
+    .countdown-box.no-days .unit-days {
+      display: none;
     }
 
     .unit-value {
@@ -271,53 +266,23 @@
     }
 
     @keyframes finalDoum {
-      0% {
-        transform: translateY(22px) scale(0.66) rotate(-2deg);
-        opacity: 0;
-        color: #ffffff;
-      }
-      18% {
-        transform: translateY(-14px) scale(1.25) rotate(1.5deg);
-        opacity: 1;
-        color: #fff8dc;
-      }
-      42% {
-        transform: translateY(5px) scale(0.95) rotate(-0.8deg);
-        opacity: 1;
-      }
-      68% {
-        transform: translateY(-8px) scale(1.07) rotate(0.4deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(-4px) scale(1.02) rotate(0deg);
-        opacity: 1;
-      }
+      0% { transform: translateY(22px) scale(0.66) rotate(-2deg); opacity: 0; color: #ffffff; }
+      18% { transform: translateY(-14px) scale(1.25) rotate(1.5deg); opacity: 1; color: #fff8dc; }
+      42% { transform: translateY(5px) scale(0.95) rotate(-0.8deg); opacity: 1; }
+      68% { transform: translateY(-8px) scale(1.07) rotate(0.4deg); opacity: 1; }
+      100% { transform: translateY(-4px) scale(1.02) rotate(0deg); opacity: 1; }
     }
 
     @keyframes shockwaveGold {
-      0% {
-        opacity: 0.95;
-        transform: scale(0.45);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(1.85);
-      }
+      0% { opacity: 0.95; transform: scale(0.45); }
+      100% { opacity: 0; transform: scale(1.85); }
     }
 
     @keyframes shockwaveSpark {
-      0% {
-        opacity: 0.85;
-        transform: scale(0.55) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        transform: scale(2.25) rotate(48deg);
-      }
+      0% { opacity: 0.85; transform: scale(0.55) rotate(0deg); }
+      100% { opacity: 0; transform: scale(2.25) rotate(48deg); }
     }
 
-    /* Bloc de vœux affiné avec entrée douce (fondu + léger glissement) */
     .wishes-box {
       display: none;
       opacity: 0;
@@ -364,17 +329,34 @@
       50%, 100% { opacity: 0; }
     }
 
-    .clock-box {
+    .meta-footer {
       margin-top: 0.25rem;
-      font-size: clamp(0.9rem, 1.5vw, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.18rem;
+    }
+
+    .clock-time {
+      font-size: clamp(1rem, 1.65vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
 
     .clock-date {
-      font-size: clamp(0.8rem, 1.2vw, 1rem);
+      font-size: clamp(0.82rem, 1.2vw, 1.02rem);
       color: var(--gold);
-      margin-top: 0.15rem;
+    }
+
+    .location {
+      margin-top: 0.12rem;
+      font-family: "Cinzel", serif;
+      letter-spacing: 0.26em;
+      font-size: clamp(0.82rem, 1.3vw, 1.12rem);
+      color: var(--gold);
+      text-transform: uppercase;
     }
 
     .controls-bar {
@@ -412,32 +394,37 @@
   </style>
 </head>
 <body>
-  <main id="stage" class="stage">
-    <!-- Vidéos initiales (avant 00h00 et à partir de 00h10) -->
-    <div class="bg-videos">
-      <video id="bg-0" class="is-active" src="dubai.MP4" autoplay muted playsinline preload="metadata"></video>
-      <video id="bg-1" src="dubai2.mov" muted playsinline preload="metadata"></video>
-      <video id="bg-2" src="dubai3.mov" muted playsinline preload="metadata"></video>
-      <video id="bg-3" src="dubai4.MP4" muted playsinline preload="metadata"></video>
-      <video id="bg-4" src="madagascar.mov" muted playsinline preload="metadata"></video>
+  <main id="stage" class="stage layer-madagascar">
+    <!-- Avant 00h00 : uniquement Madagascar -->
+    <div class="madagascar-videos">
+      <video id="mg-0" class="is-active" src="madagascar1.mov" autoplay muted playsinline preload="auto"></video>
+      <video id="mg-1" src="madagascar2.mov" muted playsinline preload="auto"></video>
+      <video id="mg-2" src="madagascar3.mov" muted playsinline preload="auto"></video>
     </div>
 
-    <!-- 3 vidéos de feux d'artifice (00h00 à 00h10 uniquement) -->
+    <!-- 00h00 à 00h10 : uniquement feux d'artifice Dubaï -->
     <div class="fireworks-videos">
-      <video id="fw-0" class="is-active" src="fireworks1.mp4" muted playsinline preload="metadata"></video>
-      <video id="fw-1" src="fireworks2.mp4" muted playsinline preload="metadata"></video>
-      <video id="fw-2" src="fireworks3.mp4" muted playsinline preload="metadata"></video>
+      <video id="fw-0" class="is-active" src="fireworks1.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-1" src="fireworks2.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-2" src="fireworks3.mp4" muted playsinline preload="auto"></video>
+    </div>
+
+    <!-- Après 00h10 : uniquement paysages Dubaï -->
+    <div class="dubai-videos">
+      <video id="db-0" class="is-active" src="dubai.MP4" muted playsinline preload="auto"></video>
+      <video id="db-1" src="dubai2.mov" muted playsinline preload="auto"></video>
+      <video id="db-2" src="dubai3.mov" muted playsinline preload="auto"></video>
+      <video id="db-3" src="dubai4.MP4" muted playsinline preload="auto"></video>
     </div>
 
     <div class="festive-overlay"></div>
 
     <section id="content-section" class="content">
-      <p class="location">— Dubaï — Émirats Arabes Unis —</p>
       <h1 id="teaser-title" class="teaser">EN ROUTE VERS</h1>
       <div id="year-display" class="year-display">2027</div>
 
       <div id="countdown-box" class="countdown-box" aria-label="Compte à rebours">
-        <div>
+        <div class="unit-days">
           <div id="days" class="unit-value">00</div>
           <div class="unit-label">Jours</div>
         </div>
@@ -464,9 +451,10 @@
         <p id="wish-mg" class="wish-mg"></p>
       </div>
 
-      <div class="clock-box">
-        <div id="dubai-clock">Heure de Dubaï : --:--:--</div>
+      <div class="meta-footer">
+        <div id="dubai-clock" class="clock-time">--:--:--</div>
         <div id="dubai-date" class="clock-date"></div>
+        <p class="location">— Dubaï — Émirats Arabes Unis —</p>
       </div>
     </section>
 
@@ -479,7 +467,8 @@
 
   <script>
     const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
-    const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 du 1er jan 2027 à Dubaï (UTC+4)
+    const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 1er jan 2027 (UTC+4)
+    const DEC31_MIDNIGHT_DUBAI_UTC_MS = Date.UTC(2026, 11, 30, 20, 0, 0); // 00:00:00 31 déc 2026 (UTC+4)
 
     const MIDNIGHT_TITLE_TEXT = "BONNE ANNÉE";
     const WISH_FR_TEXT = "« Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »";
@@ -493,39 +482,82 @@
     let typingToken = 0;
     let wishesStartTimeout = null;
     let wishesAnimatedForMidnight = false;
+    let currentLayer = null;
 
     function createPlaylist(videos, crossfadeSec) {
       let currentIndex = 0;
       let active = false;
+      let transitioning = false;
+      const broken = new Set();
+
+      function nextValidIndex(fromIndex) {
+        for (let step = 1; step <= videos.length; step++) {
+          const candidate = (fromIndex + step) % videos.length;
+          if (!broken.has(candidate)) return candidate;
+        }
+        return fromIndex % videos.length;
+      }
 
       function activate(index) {
-        currentIndex = index % videos.length;
+        if (!active) return;
+        currentIndex = broken.has(index) ? nextValidIndex(index) : index % videos.length;
+        transitioning = false;
+
         videos.forEach((vid, idx) => {
           const isCurrent = idx === currentIndex;
           vid.classList.toggle("is-active", isCurrent);
-          if (isCurrent && active) {
-            vid.currentTime = 0;
-            vid.play().catch(() => {});
+          if (isCurrent) {
+            try { vid.currentTime = 0; } catch (_) {}
+            const p = vid.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                setTimeout(() => {
+                  if (active && currentIndex === idx) {
+                    vid.play().catch(() => {});
+                  }
+                }, 400);
+              });
+            }
+          } else {
+            vid.pause();
           }
         });
       }
 
+      function advanceFrom(idx) {
+        if (!active || idx !== currentIndex || transitioning) return;
+        transitioning = true;
+        const nextIdx = nextValidIndex(idx);
+        const nextVid = videos[nextIdx];
+
+        nextVid.classList.add("is-active");
+        try { nextVid.currentTime = 0; } catch (_) {}
+        nextVid.play().catch(() => {});
+
+        setTimeout(() => {
+          if (!active) return;
+          activate(nextIdx);
+        }, Math.min(crossfadeSec * 1000, 900));
+      }
+
       videos.forEach((vid, idx) => {
-        vid.addEventListener("ended", () => {
-          if (!active || idx !== currentIndex) return;
-          activate((idx + 1) % videos.length);
+        vid.muted = true;
+        vid.playsInline = true;
+
+        vid.addEventListener("ended", () => advanceFrom(idx));
+
+        vid.addEventListener("error", () => {
+          broken.add(idx);
+          if (active && idx === currentIndex) {
+            transitioning = false;
+            activate(nextValidIndex(idx));
+          }
         });
 
         vid.addEventListener("timeupdate", () => {
-          if (!active || idx !== currentIndex || !vid.duration) return;
+          if (!active || idx !== currentIndex || transitioning || !vid.duration || Number.isNaN(vid.duration)) return;
           if (vid.duration - vid.currentTime <= crossfadeSec) {
-            const nextIdx = (idx + 1) % videos.length;
-            const nextVid = videos[nextIdx];
-            if (!nextVid.classList.contains("is-active")) {
-              nextVid.currentTime = 0;
-              nextVid.play().catch(() => {});
-              nextVid.classList.add("is-active");
-            }
+            advanceFrom(idx);
           }
         });
       });
@@ -534,45 +566,62 @@
         start() {
           if (active) return;
           active = true;
+          videos.forEach((vid) => {
+            if (vid.readyState === 0) vid.load();
+          });
           activate(currentIndex);
         },
         stop() {
           active = false;
-          videos.forEach((vid) => vid.pause());
+          transitioning = false;
+          videos.forEach((vid) => {
+            vid.pause();
+            vid.classList.remove("is-active");
+          });
         }
       };
     }
 
-    const bgPlaylist = createPlaylist(
-      [
-        document.getElementById("bg-0"),
-        document.getElementById("bg-1"),
-        document.getElementById("bg-2"),
-        document.getElementById("bg-3"),
-        document.getElementById("bg-4")
-      ],
-      1.8
+    const mgPlaylist = createPlaylist(
+      [document.getElementById("mg-0"), document.getElementById("mg-1"), document.getElementById("mg-2")],
+      1.2
     );
 
     const fwPlaylist = createPlaylist(
+      [document.getElementById("fw-0"), document.getElementById("fw-1"), document.getElementById("fw-2")],
+      1.0
+    );
+
+    const dbPlaylist = createPlaylist(
       [
-        document.getElementById("fw-0"),
-        document.getElementById("fw-1"),
-        document.getElementById("fw-2")
+        document.getElementById("db-0"),
+        document.getElementById("db-1"),
+        document.getElementById("db-2"),
+        document.getElementById("db-3")
       ],
       1.2
     );
 
-    function syncVideos(midnightMode) {
-      const stageEl = document.getElementById("stage");
-      stageEl.classList.toggle("is-midnight-videos", midnightMode);
+    function setVideoLayer(layer) {
+      if (currentLayer === layer) return;
+      currentLayer = layer;
 
-      if (midnightMode) {
-        bgPlaylist.stop();
+      const stageEl = document.getElementById("stage");
+      stageEl.classList.remove("layer-madagascar", "layer-fireworks", "layer-dubai");
+      stageEl.classList.add(`layer-${layer}`);
+
+      if (layer === "madagascar") {
+        fwPlaylist.stop();
+        dbPlaylist.stop();
+        mgPlaylist.start();
+      } else if (layer === "fireworks") {
+        mgPlaylist.stop();
+        dbPlaylist.stop();
         fwPlaylist.start();
       } else {
+        mgPlaylist.stop();
         fwPlaylist.stop();
-        bgPlaylist.start();
+        dbPlaylist.start();
       }
     }
 
@@ -697,7 +746,7 @@
       yearEl.style.display = "block";
       countdownBox.style.display = "none";
       showWishesBox(wishesBox);
-      syncVideos(true);
+      setVideoLayer("fireworks");
 
       if (!wishesAnimatedForMidnight) {
         wishesAnimatedForMidnight = true;
@@ -706,6 +755,17 @@
           startMidnightTypewriter();
         }, 320);
       }
+    }
+
+    function getPreMidnightTitle(year, month, day, hour, minute) {
+      const isDec31 = year === 2026 && month === 11 && day === 31;
+      if (isDec31 && (hour > 23 || (hour === 23 && minute >= 55))) {
+        return "Atterrissage Imminent!";
+      }
+      if (isDec31 && hour >= 23) {
+        return "Nous arrivons bientôt à destination";
+      }
+      return "EN ROUTE VERS";
     }
 
     function updateState() {
@@ -717,7 +777,7 @@
         pad(nowDubai.getUTCMinutes()),
         pad(nowDubai.getUTCSeconds())
       ].join(":");
-      document.getElementById("dubai-clock").textContent = `Heure de Dubaï : ${clockStr}`;
+      document.getElementById("dubai-clock").textContent = clockStr;
 
       const formatter = new Intl.DateTimeFormat("fr-FR", {
         weekday: "long",
@@ -737,7 +797,7 @@
       const finalNumEl = document.getElementById("final-number");
       const wishesBox = document.getElementById("wishes-box");
 
-      // Aperçu 30s : joue 30 -> 1, puis lance directement Bonne Année 2027 (sans afficher 0)
+      // Aperçu 30s : 30 -> 1 sur Madagascar, puis bascule sur 00h00 (feux d'artifice) sans 0
       if (preview30sMode) {
         const elapsedSec = Math.floor((nowUtcMs - preview30sStartMs) / 1000);
         const simSec = 30 - elapsedSec;
@@ -745,8 +805,8 @@
         if (simSec > 0) {
           contentEl.classList.remove("state-midnight", "state-welcome");
           teaserEl.classList.remove("typing-cursor");
-          syncVideos(false);
-          teaserEl.textContent = "EN ROUTE VERS";
+          setVideoLayer("madagascar");
+          teaserEl.textContent = "Atterrissage Imminent!";
           yearEl.textContent = "2027";
           yearEl.style.display = "block";
           countdownBox.style.display = "none";
@@ -772,7 +832,9 @@
       const year = effectiveDubai.getUTCFullYear();
       const month = effectiveDubai.getUTCMonth();
       const day = effectiveDubai.getUTCDate();
-      const mins = effectiveDubai.getUTCHours() * 60 + effectiveDubai.getUTCMinutes();
+      const hour = effectiveDubai.getUTCHours();
+      const minute = effectiveDubai.getUTCMinutes();
+      const mins = hour * 60 + minute;
 
       const isJan1OrLater = year > 2027 || (year === 2027 && (month > 0 || day > 1));
       const is00to0010 = year === 2027 && month === 0 && day === 1 && mins < 10;
@@ -786,20 +848,20 @@
         wishesAnimatedForMidnight = false;
         resetFinalCountdown(finalBox);
         contentEl.classList.add("state-welcome");
-        teaserEl.textContent = "Bienvenue / Tongasoa";
+        teaserEl.textContent = "BIENVENUE / TONGASOA";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
         countdownBox.style.display = "none";
         setWishesInstant();
-        syncVideos(false);
+        setVideoLayer("dubai");
       } else {
         wishesAnimatedForMidnight = false;
         teaserEl.classList.remove("typing-cursor");
-        teaserEl.textContent = "EN ROUTE VERS";
+        teaserEl.textContent = getPreMidnightTitle(year, month, day, hour, minute);
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
         hideWishesBox(wishesBox);
-        syncVideos(false);
+        setVideoLayer("madagascar");
 
         const diffSec = Math.max(0, Math.floor((TARGET_UTC_MS - nowUtcMs) / 1000));
 
@@ -813,6 +875,7 @@
         } else {
           resetFinalCountdown(finalBox);
           countdownBox.style.display = "grid";
+          countdownBox.classList.toggle("no-days", nowUtcMs >= DEC31_MIDNIGHT_DUBAI_UTC_MS);
 
           document.getElementById("days").textContent = pad(diffSec / 86400);
           document.getElementById("hours").textContent = pad((diffSec % 86400) / 3600);
@@ -856,7 +919,6 @@
       }
     });
 
-    bgPlaylist.start();
     updateState();
     setInterval(updateState, 1000);
   </script>
