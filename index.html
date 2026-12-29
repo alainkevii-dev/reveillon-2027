@@ -40,7 +40,6 @@
         radial-gradient(ellipse at 50% 45%, rgba(255, 214, 120, 0.11) 0%, rgba(24, 18, 14, 0.65) 45%, #050507 100%);
     }
 
-    /* Couches vidéo plein écran en fondu enchaîné */
     .madagascar-videos,
     .fireworks-videos,
     .dubai-videos {
@@ -70,8 +69,10 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transform: scale(1.03);
-      transition: opacity 1.2s ease, transform 12s ease;
+      transform: scale(1.02);
+      transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1), transform 14s ease;
+      will-change: opacity, transform;
+      background: #050507;
     }
 
     .madagascar-videos video.is-active,
@@ -81,7 +82,6 @@
       transform: scale(1);
     }
 
-    /* Halo festif + vignetage */
     .festive-overlay {
       position: absolute;
       inset: 0;
@@ -93,7 +93,6 @@
       transition: opacity 0.35s ease, background 0.25s ease;
     }
 
-    /* Fond satiné sombre pendant les 20 dernières secondes */
     .silk-backdrop {
       position: absolute;
       inset: 0;
@@ -161,13 +160,15 @@
     .teaser {
       font-family: "Cinzel", serif;
       font-weight: 700;
-      letter-spacing: 0.16em;
-      font-size: clamp(1.3rem, 2.9vw, 2.7rem);
+      letter-spacing: 0.14em;
+      font-size: clamp(1.25rem, 2.8vw, 2.6rem);
       color: var(--text-main);
       text-transform: uppercase;
       text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
       min-height: 1.2em;
       max-width: min(1240px, 95vw);
+      line-height: 1.22;
+      overflow-wrap: anywhere;
     }
 
     .year-display {
@@ -184,14 +185,14 @@
     }
 
     .content.state-midnight .teaser {
-      font-size: clamp(2.4rem, 5.8vw, 5.4rem);
-      letter-spacing: 0.13em;
-      line-height: 1.15;
+      font-size: clamp(1.85rem, 4.8vw, 4.6rem);
+      letter-spacing: 0.1em;
+      line-height: 1.24;
       text-shadow: 0 0 44px rgba(240, 201, 117, 0.42), 0 12px 42px rgba(0, 0, 0, 0.85);
     }
 
     .content.state-midnight .year-display {
-      font-size: clamp(7rem, 18vw, 16.5rem);
+      font-size: clamp(6.4rem, 17vw, 15.5rem);
       letter-spacing: 0.06em;
       text-shadow: 0 0 88px rgba(240, 201, 117, 0.78), 0 16px 60px rgba(0, 0, 0, 0.92);
     }
@@ -249,7 +250,6 @@
       color: var(--gold);
     }
 
-    /* Compte à rebours final 20s -> 1s style or 3D étincelant */
     .final-countdown {
       position: relative;
       display: none;
@@ -411,14 +411,12 @@
 </head>
 <body>
   <main id="stage" class="stage layer-madagascar">
-    <!-- Avant 00h00 : uniquement Madagascar -->
     <div class="madagascar-videos">
       <video id="mg-0" class="is-active" src="madagascar1.mov" autoplay muted playsinline preload="auto"></video>
       <video id="mg-1" src="madagascar2.mov" muted playsinline preload="auto"></video>
       <video id="mg-2" src="madagascar3.mov" muted playsinline preload="auto"></video>
     </div>
 
-    <!-- 00h00 à 00h10 : 7 vidéos de feux d'artifice Dubaï -->
     <div class="fireworks-videos">
       <video id="fw-0" class="is-active" src="fireworks1.mp4" muted playsinline preload="auto"></video>
       <video id="fw-1" src="fireworks1b.mp4" muted playsinline preload="auto"></video>
@@ -429,7 +427,6 @@
       <video id="fw-6" src="fireworks4.mp4" muted playsinline preload="auto"></video>
     </div>
 
-    <!-- Après 00h10 : uniquement paysages Dubaï -->
     <div class="dubai-videos">
       <video id="db-0" class="is-active" src="dubai.MP4" muted playsinline preload="auto"></video>
       <video id="db-1" src="dubai2.mov" muted playsinline preload="auto"></video>
@@ -490,10 +487,9 @@
 
   <script>
     const DUBAI_OFFSET_MS = 4 * 60 * 60 * 1000;
-    const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 1er jan 2027 (UTC+4)
-    const DEC31_MIDNIGHT_DUBAI_UTC_MS = Date.UTC(2026, 11, 30, 20, 0, 0); // 00:00:00 31 déc 2026 (UTC+4)
+    const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0);
+    const DEC31_MIDNIGHT_DUBAI_UTC_MS = Date.UTC(2026, 11, 30, 20, 0, 0);
 
-    const MIDNIGHT_TITLE_TEXT = "BONNE ANNÉE / TRATRY NY TAONA";
     const WISH_FR_TEXT = "« Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »";
     const WISH_MG_TEXT = "« Arabaina tratry ny taona vaovao 2027 isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh! »";
 
@@ -526,7 +522,6 @@
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight / 2;
       const count = isFinale ? 180 : 95;
-
       flashAlpha = isFinale ? 0.95 : 0.42;
 
       for (let i = 0; i < count; i++) {
@@ -602,7 +597,17 @@
       let currentIndex = 0;
       let active = false;
       let transitioning = false;
+      let transitionToken = 0;
+      let pauseCleanupTimer = null;
+      let stallTimer = null;
       const broken = new Set();
+
+      function clearTimers() {
+        clearTimeout(pauseCleanupTimer);
+        clearTimeout(stallTimer);
+        pauseCleanupTimer = null;
+        stallTimer = null;
+      }
 
       function nextValidIndex(fromIndex) {
         for (let step = 1; step <= videos.length; step++) {
@@ -612,66 +617,108 @@
         return fromIndex % videos.length;
       }
 
-      function activate(index) {
-        if (!active) return;
-        currentIndex = broken.has(index) ? nextValidIndex(index) : index % videos.length;
-        transitioning = false;
-
-        videos.forEach((vid, idx) => {
-          const isCurrent = idx === currentIndex;
-          vid.classList.toggle("is-active", isCurrent);
-          if (isCurrent) {
-            try { vid.currentTime = 0; } catch (_) {}
-            const p = vid.play();
-            if (p && typeof p.catch === "function") {
-              p.catch(() => {
-                setTimeout(() => {
-                  if (active && currentIndex === idx) {
-                    vid.play().catch(() => {});
-                  }
-                }, 400);
-              });
-            }
-          } else {
-            vid.pause();
-          }
-        });
+      function safePlay(vid, onFail) {
+        const p = vid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => onFail?.());
+        }
       }
 
-      function advanceFrom(idx) {
-        if (!active || idx !== currentIndex || transitioning) return;
-        transitioning = true;
+      function prepareNext(idx) {
         const nextIdx = nextValidIndex(idx);
         const nextVid = videos[nextIdx];
+        if (nextVid && nextVid.readyState === 0) {
+          nextVid.load();
+        }
+      }
 
-        nextVid.classList.add("is-active");
+      function armStallWatchdog(vid, idx, token) {
+        clearTimeout(stallTimer);
+        const startTime = vid.currentTime;
+        stallTimer = setTimeout(() => {
+          if (!active || token !== transitionToken || idx !== currentIndex) return;
+          if (vid.readyState >= 2 && (vid.paused || Math.abs(vid.currentTime - startTime) < 0.04)) {
+            broken.add(idx);
+            transitionTo(nextValidIndex(idx), 350);
+          }
+        }, 4500);
+      }
+
+      function transitionTo(nextIdx, fadeMs) {
+        if (!active) return;
+        const resolvedIdx = broken.has(nextIdx) ? nextValidIndex(nextIdx) : nextIdx % videos.length;
+        if (resolvedIdx === currentIndex && !transitioning) return;
+
+        transitionToken += 1;
+        const token = transitionToken;
+        transitioning = true;
+        clearTimers();
+
+        const prevIdx = currentIndex;
+        const prevVid = videos[prevIdx];
+        const nextVid = videos[resolvedIdx];
+
+        if (nextVid.readyState === 0) nextVid.load();
         try { nextVid.currentTime = 0; } catch (_) {}
-        nextVid.play().catch(() => {});
 
-        setTimeout(() => {
-          if (!active) return;
-          activate(nextIdx);
-        }, Math.min(crossfadeSec * 1000, 900));
+        safePlay(nextVid, () => {
+          if (!active || token !== transitionToken) return;
+          broken.add(resolvedIdx);
+          transitioning = false;
+          transitionTo(nextValidIndex(resolvedIdx), fadeMs);
+        });
+
+        requestAnimationFrame(() => {
+          if (!active || token !== transitionToken) return;
+          nextVid.classList.add("is-active");
+          videos.forEach((vid, idx) => {
+            if (idx !== resolvedIdx && idx !== prevIdx) {
+              vid.classList.remove("is-active");
+              vid.pause();
+            }
+          });
+        });
+
+        currentIndex = resolvedIdx;
+        armStallWatchdog(nextVid, resolvedIdx, token);
+
+        pauseCleanupTimer = setTimeout(() => {
+          if (!active || token !== transitionToken) return;
+          if (prevVid && prevVid !== nextVid) {
+            prevVid.classList.remove("is-active");
+            prevVid.pause();
+          }
+          transitioning = false;
+          prepareNext(resolvedIdx);
+        }, fadeMs);
       }
 
       videos.forEach((vid, idx) => {
         vid.muted = true;
         vid.playsInline = true;
 
-        vid.addEventListener("ended", () => advanceFrom(idx));
+        vid.addEventListener("playing", () => {
+          if (active && idx === currentIndex) {
+            armStallWatchdog(vid, idx, transitionToken);
+          }
+        });
+
+        vid.addEventListener("ended", () => {
+          if (!active || idx !== currentIndex || transitioning) return;
+          transitionTo(nextValidIndex(idx), Math.round(crossfadeSec * 1000));
+        });
 
         vid.addEventListener("error", () => {
           broken.add(idx);
           if (active && idx === currentIndex) {
-            transitioning = false;
-            activate(nextValidIndex(idx));
+            transitionTo(nextValidIndex(idx), 350);
           }
         });
 
         vid.addEventListener("timeupdate", () => {
           if (!active || idx !== currentIndex || transitioning || !vid.duration || Number.isNaN(vid.duration)) return;
           if (vid.duration - vid.currentTime <= crossfadeSec) {
-            advanceFrom(idx);
+            transitionTo(nextValidIndex(idx), Math.round(crossfadeSec * 1000));
           }
         });
       });
@@ -680,14 +727,32 @@
         start() {
           if (active) return;
           active = true;
-          videos.forEach((vid) => {
-            if (vid.readyState === 0) vid.load();
+          transitioning = false;
+          transitionToken += 1;
+          clearTimers();
+
+          const startIdx = broken.has(currentIndex) ? nextValidIndex(currentIndex) : currentIndex;
+          currentIndex = startIdx;
+
+          videos.forEach((vid, idx) => {
+            if (idx === startIdx) {
+              if (vid.readyState === 0) vid.load();
+              try { vid.currentTime = 0; } catch (_) {}
+              vid.classList.add("is-active");
+              safePlay(vid);
+              armStallWatchdog(vid, idx, transitionToken);
+            } else {
+              vid.classList.remove("is-active");
+              vid.pause();
+            }
           });
-          activate(currentIndex);
+          prepareNext(startIdx);
         },
         stop() {
           active = false;
           transitioning = false;
+          transitionToken += 1;
+          clearTimers();
           videos.forEach((vid) => {
             vid.pause();
             vid.classList.remove("is-active");
@@ -711,7 +776,7 @@
         document.getElementById("fw-5"),
         document.getElementById("fw-6")
       ],
-      1.0
+      1.2
     );
 
     const dbPlaylist = createPlaylist(
@@ -774,7 +839,7 @@
         if (token !== typingToken) return;
         if (i < text.length) {
           const ch = text[i];
-          el.textContent += ch;
+          el.textContent += ch === "\n" ? "\n" : ch;
           i += 1;
           setTimeout(step, ch === " " ? spaceDelay : charDelay);
         } else {
@@ -786,27 +851,18 @@
       step();
     }
 
-    function startMidnightTitleTypewriter() {
+    function showMidnightTitle(teaserEl) {
       typingToken += 1;
-      const token = typingToken;
-      const teaserEl = document.getElementById("teaser-title");
-      const frEl = document.getElementById("wish-fr");
-      const mgEl = document.getElementById("wish-mg");
-      frEl.textContent = "";
-      mgEl.textContent = "";
-      frEl.classList.remove("typing-cursor");
-      mgEl.classList.remove("typing-cursor");
-      typeString(teaserEl, MIDNIGHT_TITLE_TEXT, token, null, 75, 45);
+      teaserEl.classList.remove("typing-cursor");
+      teaserEl.innerHTML = "BONNE ANNÉE<br>TRATRY NY TAONA";
     }
 
     function startWelcomeTypewriter() {
       typingToken += 1;
       const token = typingToken;
-      const teaserEl = document.getElementById("teaser-title");
       const frEl = document.getElementById("wish-fr");
       const mgEl = document.getElementById("wish-mg");
 
-      teaserEl.classList.remove("typing-cursor");
       frEl.textContent = "";
       mgEl.textContent = "";
       frEl.classList.remove("typing-cursor");
@@ -850,11 +906,11 @@
       countdownBox.style.display = "none";
       hideWishesBox(wishesBox);
       setVideoLayer("fireworks");
+      showMidnightTitle(teaserEl);
 
       if (!midnightAnimated) {
         midnightAnimated = true;
         spawnGoldBurst(true);
-        startMidnightTitleTypewriter();
       }
     }
 
@@ -955,6 +1011,7 @@
         midnightAnimated = false;
         resetFinalCountdown(finalBox);
         contentEl.classList.add("state-welcome");
+        teaserEl.classList.remove("typing-cursor");
         teaserEl.textContent = "BIENVENUE / TONGASOA";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
