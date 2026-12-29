@@ -397,16 +397,20 @@
   <main id="stage" class="stage layer-madagascar">
     <!-- Avant 00h00 : uniquement Madagascar -->
     <div class="madagascar-videos">
-      <video id="mg-0" class="is-active" src="madagascar.mov" autoplay muted playsinline preload="auto"></video>
-      <video id="mg-1" src="madagascar1.mov" muted playsinline preload="auto"></video>
+      <video id="mg-0" class="is-active" src="madagascar1.mov" autoplay muted playsinline preload="auto"></video>
+      <video id="mg-1" src="madagascar2.mov" muted playsinline preload="auto"></video>
       <video id="mg-2" src="madagascar3.mov" muted playsinline preload="auto"></video>
     </div>
 
-    <!-- 00h00 à 00h10 : uniquement feux d'artifice Dubaï -->
+    <!-- 00h00 à 00h10 : 7 vidéos de feux d'artifice Dubaï -->
     <div class="fireworks-videos">
       <video id="fw-0" class="is-active" src="fireworks1.mp4" muted playsinline preload="auto"></video>
-      <video id="fw-1" src="fireworks2.mp4" muted playsinline preload="auto"></video>
-      <video id="fw-2" src="fireworks3.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-1" src="fireworks1b.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-2" src="fireworks_frame.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-3" src="fireworks_burjalarab.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-4" src="fireworks2.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-5" src="fireworks3.mp4" muted playsinline preload="auto"></video>
+      <video id="fw-6" src="fireworks4.mp4" muted playsinline preload="auto"></video>
     </div>
 
     <!-- Après 00h10 : uniquement paysages Dubaï -->
@@ -588,7 +592,15 @@
     );
 
     const fwPlaylist = createPlaylist(
-      [document.getElementById("fw-0"), document.getElementById("fw-1"), document.getElementById("fw-2")],
+      [
+        document.getElementById("fw-0"),
+        document.getElementById("fw-1"),
+        document.getElementById("fw-2"),
+        document.getElementById("fw-3"),
+        document.getElementById("fw-4"),
+        document.getElementById("fw-5"),
+        document.getElementById("fw-6")
+      ],
       1.0
     );
 
