@@ -6,7 +6,7 @@
   <title>Compte à Rebours 2027 — Dubaï &amp; Madagascar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-deep: #09070d;
@@ -36,7 +36,8 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 42%, #261826 0%, #110d1b 52%, var(--bg-deep) 100%);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 214, 120, 0.11) 0%, rgba(24, 18, 14, 0.65) 45%, #050507 100%);
     }
 
     /* Couches vidéo plein écran en fondu enchaîné */
@@ -80,7 +81,7 @@
       transform: scale(1);
     }
 
-    /* Halo festif + vignetage pour garder le texte éclatant */
+    /* Halo festif + vignetage */
     .festive-overlay {
       position: absolute;
       inset: 0;
@@ -89,18 +90,63 @@
       background:
         radial-gradient(circle at 50% 48%, rgba(240, 201, 117, 0.14) 0%, transparent 58%),
         radial-gradient(circle at center, rgba(9, 7, 13, 0.34) 0%, rgba(9, 7, 13, 0.78) 100%);
-      transition: background 0.25s ease;
+      transition: opacity 0.35s ease, background 0.25s ease;
     }
 
-    .stage.is-final-pulse .festive-overlay {
+    /* Fond satiné sombre pendant les 20 dernières secondes */
+    .silk-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
       background:
-        radial-gradient(circle at 50% 52%, rgba(255, 232, 163, 0.42) 0%, rgba(240, 201, 117, 0.14) 42%, transparent 72%),
-        radial-gradient(circle at center, rgba(9, 7, 13, 0.16) 0%, rgba(9, 7, 13, 0.72) 100%);
+        radial-gradient(circle at 50% 50%, rgba(255, 224, 140, 0.16) 0%, rgba(16, 13, 11, 0.78) 44%, #040406 100%),
+        repeating-linear-gradient(
+          118deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.005) 36px,
+          rgba(0, 0, 0, 0.35) 78px
+        );
+    }
+
+    .sparks-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .stage.is-countdown-only .madagascar-videos,
+    .stage.is-countdown-only .fireworks-videos,
+    .stage.is-countdown-only .dubai-videos,
+    .stage.is-countdown-only .festive-overlay,
+    .stage.is-countdown-only .controls-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .stage.is-countdown-only .silk-backdrop,
+    .stage.is-countdown-only .sparks-canvas {
+      opacity: 1;
+    }
+
+    .stage.is-countdown-only .teaser,
+    .stage.is-countdown-only .year-display,
+    .stage.is-countdown-only .countdown-box,
+    .stage.is-countdown-only .wishes-box,
+    .stage.is-countdown-only .meta-footer {
+      display: none !important;
     }
 
     .content {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       width: 100%;
       height: 100%;
       display: flex;
@@ -198,89 +244,68 @@
       color: var(--gold);
     }
 
-    /* Compte à rebours final 30s -> 1s (sans cadre rectangulaire) */
+    /* Compte à rebours final 20s -> 1s style or 3D étincelant */
     .final-countdown {
       position: relative;
       display: none;
       align-items: center;
       justify-content: center;
-      min-height: clamp(160px, 30vh, 320px);
-      padding: 0.4rem 2rem;
+      width: 100%;
+      height: 100%;
       background: transparent;
       border: none;
       box-shadow: none;
     }
 
-    .final-countdown::before,
-    .final-countdown::after {
-      content: "";
-      position: absolute;
-      width: clamp(130px, 24vw, 280px);
-      height: clamp(130px, 24vw, 280px);
-      border-radius: 999px;
-      pointer-events: none;
-      opacity: 0;
-      transform: scale(0.45);
-    }
-
-    .final-countdown::before {
-      border: 2px solid rgba(240, 201, 117, 0.85);
-      background: radial-gradient(circle, rgba(255, 236, 179, 0.34) 0%, transparent 70%);
-    }
-
-    .final-countdown::after {
-      border: 1.5px dashed rgba(255, 255, 255, 0.72);
-    }
-
     .final-number {
       position: relative;
       z-index: 2;
-      font-family: "Plus Jakarta Sans", sans-serif;
+      font-family: "Cinzel", "Plus Jakarta Sans", serif;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      line-height: 0.9;
-      font-size: clamp(6.4rem, 23vw, 18rem);
-      color: var(--text-main);
-      text-shadow: 0 12px 46px rgba(0, 0, 0, 0.85);
-      transition: color 0.2s ease;
-    }
-
-    .final-countdown.is-hot .final-number {
-      color: #ffe8a3;
+      line-height: 0.88;
+      font-size: clamp(8.5rem, 30vw, 24rem);
+      background: linear-gradient(
+        165deg,
+        #fff9dc 0%,
+        #f7d57e 24%,
+        #c88e28 52%,
+        #fff0b5 76%,
+        #8e5b10 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
       text-shadow:
-        0 0 28px rgba(240, 201, 117, 0.85),
-        0 0 70px rgba(240, 201, 117, 0.45),
-        0 14px 48px rgba(0, 0, 0, 0.9);
+        0 0 26px rgba(255, 215, 110, 0.55),
+        0 0 70px rgba(240, 180, 60, 0.35);
     }
 
     .final-countdown.beat .final-number {
-      animation: finalDoum 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: goldBoom 0.92s cubic-bezier(0.14, 0.92, 0.26, 1) forwards;
     }
 
-    .final-countdown.beat::before {
-      animation: shockwaveGold 0.85s cubic-bezier(0.12, 0.88, 0.28, 1) forwards;
-    }
-
-    .final-countdown.beat::after {
-      animation: shockwaveSpark 0.92s cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
-    }
-
-    @keyframes finalDoum {
-      0% { transform: translateY(22px) scale(0.66) rotate(-2deg); opacity: 0; color: #ffffff; }
-      18% { transform: translateY(-14px) scale(1.25) rotate(1.5deg); opacity: 1; color: #fff8dc; }
-      42% { transform: translateY(5px) scale(0.95) rotate(-0.8deg); opacity: 1; }
-      68% { transform: translateY(-8px) scale(1.07) rotate(0.4deg); opacity: 1; }
-      100% { transform: translateY(-4px) scale(1.02) rotate(0deg); opacity: 1; }
-    }
-
-    @keyframes shockwaveGold {
-      0% { opacity: 0.95; transform: scale(0.45); }
-      100% { opacity: 0; transform: scale(1.85); }
-    }
-
-    @keyframes shockwaveSpark {
-      0% { opacity: 0.85; transform: scale(0.55) rotate(0deg); }
-      100% { opacity: 0; transform: scale(2.25) rotate(48deg); }
+    @keyframes goldBoom {
+      0% {
+        transform: scale(0.42) translateY(24px);
+        opacity: 0;
+      }
+      18% {
+        transform: scale(1.26) translateY(-10px);
+        opacity: 1;
+      }
+      38% {
+        transform: scale(0.95) translateY(4px);
+        opacity: 1;
+      }
+      62% {
+        transform: scale(1.06) translateY(-3px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
     }
 
     .wishes-box {
@@ -422,6 +447,8 @@
     </div>
 
     <div class="festive-overlay"></div>
+    <div class="silk-backdrop"></div>
+    <canvas id="sparks-canvas" class="sparks-canvas"></canvas>
 
     <section id="content-section" class="content">
       <h1 id="teaser-title" class="teaser">EN ROUTE VERS</h1>
@@ -447,7 +474,7 @@
       </div>
 
       <div id="final-countdown" class="final-countdown" aria-live="assertive">
-        <div id="final-number" class="final-number">30</div>
+        <div id="final-number" class="final-number">20</div>
       </div>
 
       <div id="wishes-box" class="wishes-box">
@@ -463,7 +490,7 @@
     </section>
 
     <div class="controls-bar">
-      <button id="btn-preview-30s" type="button">Aperçu 30s</button>
+      <button id="btn-preview-30s" type="button">Aperçu 20s</button>
       <button id="btn-preview" type="button">Aperçu 00h00</button>
       <button id="btn-fullscreen" type="button">Plein écran</button>
     </div>
@@ -479,14 +506,104 @@
     const WISH_MG_TEXT = "« Arabaina tratry ny taona vaovao 2027 isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh! »";
 
     let previewMode = false;
-    let preview30sMode = false;
-    let preview30sStartMs = 0;
+    let preview20sMode = false;
+    let preview20sStartMs = 0;
     let lastFinalSec = null;
-    let pulseTimeout = null;
     let typingToken = 0;
     let wishesStartTimeout = null;
     let wishesAnimatedForMidnight = false;
     let currentLayer = null;
+
+    /* Canvas d'étincelles & éclats dorés inspiré de video_1.mp4 */
+    const sparksCanvas = document.getElementById("sparks-canvas");
+    const sparksCtx = sparksCanvas.getContext("2d");
+    const particles = [];
+    let flashAlpha = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sparksCanvas.width = window.innerWidth * dpr;
+      sparksCanvas.height = window.innerHeight * dpr;
+      sparksCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function spawnGoldBurst(isFinale = false) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const count = isFinale ? 180 : 95;
+
+      flashAlpha = isFinale ? 0.95 : 0.42;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = (isFinale ? 3.5 : 2.2) + Math.random() * (isFinale ? 11 : 6.8);
+        const isShard = i % 3 === 0;
+        particles.push({
+          x: cx + (Math.random() - 0.5) * 60,
+          y: cy + (Math.random() - 0.5) * 60,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          size: isShard ? 3 + Math.random() * 6 : 1.6 + Math.random() * 3.4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.28,
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.018,
+          shard: isShard,
+          hue: 40 + Math.random() * 14
+        });
+      }
+    }
+
+    function renderSparks() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      sparksCtx.clearRect(0, 0, w, h);
+
+      if (flashAlpha > 0.01) {
+        const grad = sparksCtx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.55);
+        grad.addColorStop(0, `rgba(255, 248, 214, ${flashAlpha})`);
+        grad.addColorStop(0.35, `rgba(245, 194, 82, ${flashAlpha * 0.45})`);
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        sparksCtx.fillStyle = grad;
+        sparksCtx.fillRect(0, 0, w, h);
+        flashAlpha *= 0.86;
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.965;
+        p.vy = p.vy * 0.965 + 0.09;
+        p.rot += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        sparksCtx.save();
+        sparksCtx.translate(p.x, p.y);
+        sparksCtx.rotate(p.rot);
+        sparksCtx.globalAlpha = Math.max(0, p.alpha);
+        sparksCtx.fillStyle = `hsla(${p.hue}, 96%, 68%, ${p.alpha})`;
+
+        if (p.shard) {
+          sparksCtx.fillRect(-p.size, -p.size * 0.35, p.size * 2, p.size * 0.7);
+        } else {
+          sparksCtx.beginPath();
+          sparksCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+          sparksCtx.fill();
+        }
+        sparksCtx.restore();
+      }
+
+      requestAnimationFrame(renderSparks);
+    }
+    requestAnimationFrame(renderSparks);
 
     function createPlaylist(videos, crossfadeSec) {
       let currentIndex = 0;
@@ -715,34 +832,20 @@
     }
 
     function triggerFinalBeat(sec) {
-      const stageEl = document.getElementById("stage");
       const finalBox = document.getElementById("final-countdown");
-      const isHot = sec <= 10;
-
-      finalBox.classList.toggle("is-hot", isHot);
-
-      if (isHot && lastFinalSec !== sec) {
+      if (lastFinalSec !== sec) {
         finalBox.classList.remove("beat");
         void finalBox.offsetWidth;
         finalBox.classList.add("beat");
-
-        stageEl.classList.remove("is-final-pulse");
-        void stageEl.offsetWidth;
-        stageEl.classList.add("is-final-pulse");
-
-        clearTimeout(pulseTimeout);
-        pulseTimeout = setTimeout(() => {
-          stageEl.classList.remove("is-final-pulse");
-        }, 440);
+        spawnGoldBurst(sec === 1);
       }
-
       lastFinalSec = sec;
     }
 
     function resetFinalCountdown(finalBox) {
       finalBox.style.display = "none";
-      finalBox.classList.remove("is-hot", "beat");
-      document.getElementById("stage").classList.remove("is-final-pulse");
+      finalBox.classList.remove("beat");
+      document.getElementById("stage").classList.remove("is-countdown-only");
       lastFinalSec = null;
     }
 
@@ -762,10 +865,11 @@
 
       if (!wishesAnimatedForMidnight) {
         wishesAnimatedForMidnight = true;
+        spawnGoldBurst(true);
         clearTimeout(wishesStartTimeout);
         wishesStartTimeout = setTimeout(() => {
           startMidnightTypewriter();
-        }, 320);
+        }, 380);
       }
     }
 
@@ -801,6 +905,7 @@
       const dateText = formatter.format(new Date(nowUtcMs));
       document.getElementById("dubai-date").textContent = dateText.charAt(0).toUpperCase() + dateText.slice(1);
 
+      const stageEl = document.getElementById("stage");
       const contentEl = document.getElementById("content-section");
       const teaserEl = document.getElementById("teaser-title");
       const yearEl = document.getElementById("year-display");
@@ -809,18 +914,14 @@
       const finalNumEl = document.getElementById("final-number");
       const wishesBox = document.getElementById("wishes-box");
 
-      // Aperçu 30s : 30 -> 1 sur Madagascar, puis bascule sur 00h00 (feux d'artifice) sans 0
-      if (preview30sMode) {
-        const elapsedSec = Math.floor((nowUtcMs - preview30sStartMs) / 1000);
-        const simSec = 30 - elapsedSec;
+      // Aperçu 20s : 20 -> 1 sur fond sombre étincelant seul, puis bascule directe sur 00h00 (sans 0)
+      if (preview20sMode) {
+        const elapsedSec = Math.floor((nowUtcMs - preview20sStartMs) / 1000);
+        const simSec = 20 - elapsedSec;
 
         if (simSec > 0) {
           contentEl.classList.remove("state-midnight", "state-welcome");
-          teaserEl.classList.remove("typing-cursor");
-          setVideoLayer("madagascar");
-          teaserEl.textContent = "Atterrissage Imminent!";
-          yearEl.textContent = "2027";
-          yearEl.style.display = "block";
+          stageEl.classList.add("is-countdown-only");
           countdownBox.style.display = "none";
           hideWishesBox(wishesBox);
           finalBox.style.display = "flex";
@@ -829,7 +930,7 @@
           return;
         }
 
-        preview30sMode = false;
+        preview20sMode = false;
         previewMode = true;
         wishesAnimatedForMidnight = false;
         document.getElementById("btn-preview-30s").classList.remove("active");
@@ -873,19 +974,20 @@
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
         hideWishesBox(wishesBox);
-        setVideoLayer("madagascar");
 
         const diffSec = Math.max(0, Math.floor((TARGET_UTC_MS - nowUtcMs) / 1000));
 
         if (diffSec === 0) {
           enterMidnightSequence(contentEl, teaserEl, yearEl, countdownBox, finalBox, wishesBox);
-        } else if (diffSec <= 30) {
+        } else if (diffSec <= 20) {
+          stageEl.classList.add("is-countdown-only");
           countdownBox.style.display = "none";
           finalBox.style.display = "flex";
           finalNumEl.textContent = String(diffSec);
           triggerFinalBeat(diffSec);
         } else {
           resetFinalCountdown(finalBox);
+          setVideoLayer("madagascar");
           countdownBox.style.display = "grid";
           countdownBox.classList.toggle("no-days", nowUtcMs >= DEC31_MIDNIGHT_DUBAI_UTC_MS);
 
@@ -898,19 +1000,19 @@
     }
 
     document.getElementById("btn-preview-30s").addEventListener("click", (e) => {
-      preview30sMode = !preview30sMode;
+      preview20sMode = !preview20sMode;
       previewMode = false;
       wishesAnimatedForMidnight = false;
-      preview30sStartMs = Date.now();
+      preview20sStartMs = Date.now();
       lastFinalSec = null;
       document.getElementById("btn-preview").classList.remove("active");
-      e.currentTarget.classList.toggle("active", preview30sMode);
+      e.currentTarget.classList.toggle("active", preview20sMode);
       updateState();
     });
 
     document.getElementById("btn-preview").addEventListener("click", (e) => {
       previewMode = !previewMode;
-      preview30sMode = false;
+      preview20sMode = false;
       wishesAnimatedForMidnight = false;
       document.getElementById("btn-preview-30s").classList.remove("active");
       e.currentTarget.classList.toggle("active", previewMode);
