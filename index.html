@@ -286,26 +286,11 @@
     }
 
     @keyframes goldBoom {
-      0% {
-        transform: scale(0.42) translateY(24px);
-        opacity: 0;
-      }
-      18% {
-        transform: scale(1.26) translateY(-10px);
-        opacity: 1;
-      }
-      38% {
-        transform: scale(0.95) translateY(4px);
-        opacity: 1;
-      }
-      62% {
-        transform: scale(1.06) translateY(-3px);
-        opacity: 1;
-      }
-      100% {
-        transform: scale(1) translateY(0);
-        opacity: 1;
-      }
+      0% { transform: scale(0.42) translateY(24px); opacity: 0; }
+      18% { transform: scale(1.26) translateY(-10px); opacity: 1; }
+      38% { transform: scale(0.95) translateY(4px); opacity: 1; }
+      62% { transform: scale(1.06) translateY(-3px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
     }
 
     .wishes-box {
@@ -390,6 +375,7 @@
       bottom: 18px;
       z-index: 10;
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       transition: opacity 0.35s ease;
     }
@@ -490,8 +476,9 @@
     </section>
 
     <div class="controls-bar">
-      <button id="btn-preview-30s" type="button">Aperçu 20s</button>
+      <button id="btn-preview-20s" type="button">Aperçu 20s</button>
       <button id="btn-preview" type="button">Aperçu 00h00</button>
+      <button id="btn-preview-0010" type="button">Aperçu 00h10</button>
       <button id="btn-fullscreen" type="button">Plein écran</button>
     </div>
   </main>
@@ -506,6 +493,7 @@
     const WISH_MG_TEXT = "« Arabaina tratry ny taona vaovao 2027 isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh! »";
 
     let previewMode = false;
+    let previewAfter0010Mode = false;
     let preview20sMode = false;
     let preview20sStartMs = 0;
     let lastFinalSec = null;
@@ -514,7 +502,6 @@
     let wishesAnimatedForMidnight = false;
     let currentLayer = null;
 
-    /* Canvas d'étincelles & éclats dorés inspiré de video_1.mp4 */
     const sparksCanvas = document.getElementById("sparks-canvas");
     const sparksCtx = sparksCanvas.getContext("2d");
     const particles = [];
@@ -884,6 +871,12 @@
       return "EN ROUTE VERS";
     }
 
+    function updatePreviewButtons() {
+      document.getElementById("btn-preview-20s").classList.toggle("active", preview20sMode);
+      document.getElementById("btn-preview").classList.toggle("active", previewMode);
+      document.getElementById("btn-preview-0010").classList.toggle("active", previewAfter0010Mode);
+    }
+
     function updateState() {
       const nowUtcMs = Date.now();
       const nowDubai = new Date(nowUtcMs + DUBAI_OFFSET_MS);
@@ -932,13 +925,15 @@
 
         preview20sMode = false;
         previewMode = true;
+        previewAfter0010Mode = false;
         wishesAnimatedForMidnight = false;
-        document.getElementById("btn-preview-30s").classList.remove("active");
-        document.getElementById("btn-preview").classList.add("active");
+        updatePreviewButtons();
       }
 
       let effectiveDubai = nowDubai;
-      if (previewMode) {
+      if (previewAfter0010Mode) {
+        effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, 15, 0));
+      } else if (previewMode) {
         effectiveDubai = new Date(Date.UTC(2027, 0, 1, 0, 5, 0));
       }
 
@@ -999,23 +994,32 @@
       }
     }
 
-    document.getElementById("btn-preview-30s").addEventListener("click", (e) => {
+    document.getElementById("btn-preview-20s").addEventListener("click", () => {
       preview20sMode = !preview20sMode;
       previewMode = false;
+      previewAfter0010Mode = false;
       wishesAnimatedForMidnight = false;
       preview20sStartMs = Date.now();
       lastFinalSec = null;
-      document.getElementById("btn-preview").classList.remove("active");
-      e.currentTarget.classList.toggle("active", preview20sMode);
+      updatePreviewButtons();
       updateState();
     });
 
-    document.getElementById("btn-preview").addEventListener("click", (e) => {
+    document.getElementById("btn-preview").addEventListener("click", () => {
       previewMode = !previewMode;
       preview20sMode = false;
+      previewAfter0010Mode = false;
       wishesAnimatedForMidnight = false;
-      document.getElementById("btn-preview-30s").classList.remove("active");
-      e.currentTarget.classList.toggle("active", previewMode);
+      updatePreviewButtons();
+      updateState();
+    });
+
+    document.getElementById("btn-preview-0010").addEventListener("click", () => {
+      previewAfter0010Mode = !previewAfter0010Mode;
+      preview20sMode = false;
+      previewMode = false;
+      wishesAnimatedForMidnight = false;
+      updatePreviewButtons();
       updateState();
     });
 
