@@ -167,7 +167,7 @@
       text-transform: uppercase;
       text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
       min-height: 1.2em;
-      max-width: min(1160px, 94vw);
+      max-width: min(1240px, 95vw);
     }
 
     .year-display {
@@ -179,16 +179,21 @@
       text-shadow: 0 0 42px rgba(240, 201, 117, 0.4), 0 8px 36px rgba(0, 0, 0, 0.75);
     }
 
+    .content.state-midnight {
+      gap: clamp(1rem, 2.6vh, 2.2rem);
+    }
+
     .content.state-midnight .teaser {
-      font-size: clamp(2.1rem, 4.8vw, 4.4rem);
-      letter-spacing: 0.14em;
-      text-shadow: 0 0 38px rgba(240, 201, 117, 0.35), 0 10px 36px rgba(0, 0, 0, 0.8);
+      font-size: clamp(2.4rem, 5.8vw, 5.4rem);
+      letter-spacing: 0.13em;
+      line-height: 1.15;
+      text-shadow: 0 0 44px rgba(240, 201, 117, 0.42), 0 12px 42px rgba(0, 0, 0, 0.85);
     }
 
     .content.state-midnight .year-display {
-      font-size: clamp(5.5rem, 14vw, 13rem);
+      font-size: clamp(7rem, 18vw, 16.5rem);
       letter-spacing: 0.06em;
-      text-shadow: 0 0 72px rgba(240, 201, 117, 0.68), 0 14px 52px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 0 88px rgba(240, 201, 117, 0.78), 0 16px 60px rgba(0, 0, 0, 0.92);
     }
 
     .content.state-welcome .teaser {
@@ -488,7 +493,7 @@
     const TARGET_UTC_MS = Date.UTC(2026, 11, 31, 20, 0, 0); // 00:00:00 1er jan 2027 (UTC+4)
     const DEC31_MIDNIGHT_DUBAI_UTC_MS = Date.UTC(2026, 11, 30, 20, 0, 0); // 00:00:00 31 déc 2026 (UTC+4)
 
-    const MIDNIGHT_TITLE_TEXT = "BONNE ANNÉE";
+    const MIDNIGHT_TITLE_TEXT = "BONNE ANNÉE / TRATRY NY TAONA";
     const WISH_FR_TEXT = "« Bonne et Heureuse Année 2027 ! Que cette nouvelle année nous apporte santé, paix, réussite et d’immenses bénédictions. Que la grâce du Seigneur nous accompagne tous! »";
     const WISH_MG_TEXT = "« Arabaina tratry ny taona vaovao 2027 isika rehetra ! Hitondra fahasalamana, fiadanana, fahombiazana ary fitahiana be dia be ho antsika rehetra anie ity taona ity. Ho Tahian’i Tompo daholo oh! »";
 
@@ -499,7 +504,8 @@
     let lastFinalSec = null;
     let typingToken = 0;
     let wishesStartTimeout = null;
-    let wishesAnimatedForMidnight = false;
+    let midnightAnimated = false;
+    let welcomeAnimated = false;
     let currentLayer = null;
 
     const sparksCanvas = document.getElementById("sparks-canvas");
@@ -759,20 +765,6 @@
       wishesBox.style.display = "none";
     }
 
-    function setWishesInstant() {
-      typingToken += 1;
-      const wishesBox = document.getElementById("wishes-box");
-      const teaserEl = document.getElementById("teaser-title");
-      const frEl = document.getElementById("wish-fr");
-      const mgEl = document.getElementById("wish-mg");
-      showWishesBox(wishesBox);
-      teaserEl.classList.remove("typing-cursor");
-      frEl.classList.remove("typing-cursor");
-      mgEl.classList.remove("typing-cursor");
-      frEl.textContent = WISH_FR_TEXT;
-      mgEl.textContent = WISH_MG_TEXT;
-    }
-
     function typeString(el, text, token, onDone, charDelay = 55, spaceDelay = 30) {
       el.textContent = "";
       el.classList.add("typing-cursor");
@@ -794,28 +786,37 @@
       step();
     }
 
-    function startMidnightTypewriter() {
+    function startMidnightTitleTypewriter() {
+      typingToken += 1;
+      const token = typingToken;
+      const teaserEl = document.getElementById("teaser-title");
+      const frEl = document.getElementById("wish-fr");
+      const mgEl = document.getElementById("wish-mg");
+      frEl.textContent = "";
+      mgEl.textContent = "";
+      frEl.classList.remove("typing-cursor");
+      mgEl.classList.remove("typing-cursor");
+      typeString(teaserEl, MIDNIGHT_TITLE_TEXT, token, null, 75, 45);
+    }
+
+    function startWelcomeTypewriter() {
       typingToken += 1;
       const token = typingToken;
       const teaserEl = document.getElementById("teaser-title");
       const frEl = document.getElementById("wish-fr");
       const mgEl = document.getElementById("wish-mg");
 
-      teaserEl.textContent = "";
+      teaserEl.classList.remove("typing-cursor");
       frEl.textContent = "";
       mgEl.textContent = "";
       frEl.classList.remove("typing-cursor");
       mgEl.classList.remove("typing-cursor");
 
-      typeString(teaserEl, MIDNIGHT_TITLE_TEXT, token, () => {
+      typeString(frEl, WISH_FR_TEXT, token, () => {
         setTimeout(() => {
-          typeString(frEl, WISH_FR_TEXT, token, () => {
-            setTimeout(() => {
-              typeString(mgEl, WISH_MG_TEXT, token, null, 55, 30);
-            }, 340);
-          }, 55, 30);
-        }, 420);
-      }, 75, 45);
+          typeString(mgEl, WISH_MG_TEXT, token, null, 55, 30);
+        }, 340);
+      }, 55, 30);
     }
 
     function triggerFinalBeat(sec) {
@@ -847,16 +848,13 @@
       yearEl.textContent = "2027";
       yearEl.style.display = "block";
       countdownBox.style.display = "none";
-      showWishesBox(wishesBox);
+      hideWishesBox(wishesBox);
       setVideoLayer("fireworks");
 
-      if (!wishesAnimatedForMidnight) {
-        wishesAnimatedForMidnight = true;
+      if (!midnightAnimated) {
+        midnightAnimated = true;
         spawnGoldBurst(true);
-        clearTimeout(wishesStartTimeout);
-        wishesStartTimeout = setTimeout(() => {
-          startMidnightTypewriter();
-        }, 380);
+        startMidnightTitleTypewriter();
       }
     }
 
@@ -907,7 +905,6 @@
       const finalNumEl = document.getElementById("final-number");
       const wishesBox = document.getElementById("wishes-box");
 
-      // Aperçu 20s : 20 -> 1 sur fond sombre étincelant seul, puis bascule directe sur 00h00 (sans 0)
       if (preview20sMode) {
         const elapsedSec = Math.floor((nowUtcMs - preview20sStartMs) / 1000);
         const simSec = 20 - elapsedSec;
@@ -926,7 +923,8 @@
         preview20sMode = false;
         previewMode = true;
         previewAfter0010Mode = false;
-        wishesAnimatedForMidnight = false;
+        midnightAnimated = false;
+        welcomeAnimated = false;
         updatePreviewButtons();
       }
 
@@ -951,19 +949,29 @@
       contentEl.classList.remove("state-midnight", "state-welcome");
 
       if (is00to0010) {
+        welcomeAnimated = false;
         enterMidnightSequence(contentEl, teaserEl, yearEl, countdownBox, finalBox, wishesBox);
       } else if (isAfter0010) {
-        wishesAnimatedForMidnight = false;
+        midnightAnimated = false;
         resetFinalCountdown(finalBox);
         contentEl.classList.add("state-welcome");
         teaserEl.textContent = "BIENVENUE / TONGASOA";
         yearEl.textContent = "2027";
         yearEl.style.display = "block";
         countdownBox.style.display = "none";
-        setWishesInstant();
+        showWishesBox(wishesBox);
         setVideoLayer("dubai");
+
+        if (!welcomeAnimated) {
+          welcomeAnimated = true;
+          clearTimeout(wishesStartTimeout);
+          wishesStartTimeout = setTimeout(() => {
+            startWelcomeTypewriter();
+          }, 320);
+        }
       } else {
-        wishesAnimatedForMidnight = false;
+        midnightAnimated = false;
+        welcomeAnimated = false;
         teaserEl.classList.remove("typing-cursor");
         teaserEl.textContent = getPreMidnightTitle(year, month, day, hour, minute);
         yearEl.textContent = "2027";
@@ -998,7 +1006,8 @@
       preview20sMode = !preview20sMode;
       previewMode = false;
       previewAfter0010Mode = false;
-      wishesAnimatedForMidnight = false;
+      midnightAnimated = false;
+      welcomeAnimated = false;
       preview20sStartMs = Date.now();
       lastFinalSec = null;
       updatePreviewButtons();
@@ -1009,7 +1018,8 @@
       previewMode = !previewMode;
       preview20sMode = false;
       previewAfter0010Mode = false;
-      wishesAnimatedForMidnight = false;
+      midnightAnimated = false;
+      welcomeAnimated = false;
       updatePreviewButtons();
       updateState();
     });
@@ -1018,7 +1028,8 @@
       previewAfter0010Mode = !previewAfter0010Mode;
       preview20sMode = false;
       previewMode = false;
-      wishesAnimatedForMidnight = false;
+      midnightAnimated = false;
+      welcomeAnimated = false;
       updatePreviewButtons();
       updateState();
     });
